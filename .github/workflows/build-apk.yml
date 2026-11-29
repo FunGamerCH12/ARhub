@@ -40,6 +40,7 @@ jobs:
       - name: Perkecil file web (minify)
         run: |
           npx --yes esbuild@0.25.10 www/app.js --minify --outfile=www/app.js --allow-overwrite
+          npx --yes esbuild@0.25.10 www/routine.js --minify --outfile=www/routine.js --allow-overwrite
           npx --yes esbuild@0.25.10 www/style.css --minify --outfile=www/style.css --allow-overwrite
 
       - name: Siapkan kunci tanda tangan

@@ -32,3 +32,13 @@ Setiap push ke `main` menjalankan workflow. Hasilnya:
 - Di HyperOS: Setelan > Aplikasi > School Hub > Penghemat baterai: **Tanpa batasan**,
   aktifkan **Mulai otomatis**, dan kunci aplikasi di Recents.
 - Tombol **Uji notifikasi 20 detik** di Pengaturan untuk mengecek semuanya.
+
+## 5. Rutinitas (program harian)
+- Buka dari Lainnya > Rutinitas. Ringkasannya juga tampil di Home.
+- Pengingat memakai notifikasi terjadwal Android. Saat pertama kali menambah kegiatan
+  dengan pengingat aktif, izinkan notifikasi. Untuk jam yang tepat, pakai juga
+  **Izin alarm tepat waktu** dan **Tanpa batasan** di Penghemat baterai (sama seperti Pomodoro).
+- Matikan semua pengingat kegiatan atau pengingat streak sore di Lainnya > Pengaturan > Rutinitas.
+- Data rutinitas ikut tersalin di Lainnya > Pengaturan > Salin cadangan.
+- Aturan streak: hari berhasil bila minimal 80% kegiatan selesai. Hari istirahat (2 kali
+  per minggu) tidak menambah dan tidak memutus streak.

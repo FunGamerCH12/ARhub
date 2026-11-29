@@ -55,7 +55,7 @@ function navigate(pageName) {
 
   if (!targetPage) return;
 
-  const tabTarget = (pageName === "finance" || pageName === "settings") ? "more" : pageName;
+  const tabTarget = (pageName === "finance" || pageName === "settings" || pageName === "routine") ? "more" : pageName;
 
   tabs.forEach(tab => {
     const active = tab.dataset.page === tabTarget;
@@ -111,10 +111,17 @@ function navigate(pageName) {
     refreshSettingsStatus();
   }
 
+  if (pageName === "routine") {
+    rtSelected = rtTodayKey();
+    renderRoutine();
+  }
+
   const taskFab = document.getElementById("open-task-form");
   const notesFab = document.getElementById("open-note-form");
   const finFab = document.getElementById("open-fin-form");
+  const rtFab = document.getElementById("open-rt-form");
 
+  if (rtFab) rtFab.classList.toggle("visible", pageName === "routine");
   if (taskFab) taskFab.classList.toggle("visible", pageName === "tasks");
   if (notesFab) notesFab.classList.toggle("visible", pageName === "notes");
   if (finFab) finFab.classList.toggle("visible", pageName === "finance");
@@ -1139,6 +1146,7 @@ function renderFocusTimer() {
   });
 
   updateFocusTodayCard();
+  rtRenderFocusHint();
 }
 
 function updateFocusTodayCard() {
@@ -1842,6 +1850,8 @@ function renderFinance() {
 
 /* Ringkasan di menu Lainnya */
 function updateMoreSummary() {
+  updateRoutineMoreCaption();
+
   const caption = document.getElementById("more-finance-caption");
   if (!caption) return;
 
@@ -2520,6 +2530,7 @@ function updateHome() {
   updateFocusSummary();
   updateTaskSummary();
   updateFinanceSummary();
+  updateRoutineHome();
   updateMoreSummary();
 
 }
@@ -2538,6 +2549,7 @@ function initializeApp() {
   initializeDialog();
   initializeSettings();
   initializeCalendar();
+  initializeRoutine();
 
   // Tombol aksi hanya muncul pada halaman yang sesuai.
   const taskFab = document.getElementById("open-task-form");
@@ -2603,7 +2615,8 @@ document.addEventListener("scroll", event => {
     ["task-modal", click("close-task-form")],
     ["note-modal", click("close-note-form")],
     ["fin-modal", click("close-fin-form")],
-    ["fin-budget-modal", click("close-fin-budget")]
+    ["fin-budget-modal", click("close-fin-budget")],
+    ["rt-modal", click("close-rt-form")]
   ];
 
   appPlugin.addListener("backButton", () => {
@@ -2611,7 +2624,7 @@ document.addEventListener("scroll", event => {
       const el = document.getElementById(id);
       if (el && el.classList.contains("open")) return close();
     }
-    if (currentPage === "finance" || currentPage === "settings") return navigate("more");
+    if (currentPage === "finance" || currentPage === "settings" || currentPage === "routine") return navigate("more");
     if (currentPage !== "home") return navigate("home");
     appPlugin.exitApp();
   });
