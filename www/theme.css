@@ -242,3 +242,18 @@ body { font-family: var(--font); letter-spacing: -.01em; }
 
 /* tab bar solid supaya konten di belakangnya tidak tembus pandang */
 .tab-bar { background: var(--card); border: 1px solid var(--border); }
+
+/* ===== v2: datar, tanpa glow, grain, gradient, atau pil melayang ===== */
+.app-bg,.app-bg-grid,.app-bg-vignette,.orb,.app::before,.app::after{display:none!important}
+*:not(.focus-ring):not(.rt-ring){background-image:none!important}
+.fin-fab,.form-submit,.primary-action,.dialog-btn.confirm,.set-btn.primary,.task-fab,.notes-fab,.timer-main-button,.focus-mode.active,.task-check.checked,.cal-day.is-selected,.set-switch:checked,.cycle-dots i.done,.fin-bar.active .fin-bar-slot i,.fin-track span,.finance-progress-fill,.focus-progress-fill,.focus-today-track span,.rt-progress>span,.tasks-progress-track span{background-color:var(--accent)!important;color:#fff}
+.fin-track span[data-state=warn]{background-color:#E8A317!important}
+.fin-track span[data-state=over],.dialog-btn.confirm.danger{background-color:#D93636!important}
+.cal,.dialog,.finance-card,.focus-card,.fin-hero,.focus-timer-card,.focus-today-card,.more-card.featured,.note-card,.note-amber,.note-blue,.note-mint,.note-violet,.quick-card,.rt-home-card,.rt-streak-card,.stat-card,.task-card,.task-overview,.task-empty-state,.rt-celebrate{background-color:var(--card)!important;border:1px solid var(--border)!important}
+.focus-mark,.notes-mark,.subpage-mark,.profile-icon,.empty-icon,.fin-back,.cal-nav{background-color:var(--raised)!important;border:0!important;border-radius:10px!important}
+.empty-state,.task-empty-state{border:1px solid var(--border)!important;background:none!important}
+.tab-bar{left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;margin:0!important;transform:none!important;border-radius:0!important;border:0!important;border-top:1px solid var(--border)!important;background-color:var(--bg)!important;padding-bottom:env(safe-area-inset-bottom)!important}
+.tab,.tab.active{background:none!important;border-radius:0!important}
+.tab.active{color:var(--accent)!important}
+.tab::before,.tab::after{display:none!important}
+.greeting p{display:none}

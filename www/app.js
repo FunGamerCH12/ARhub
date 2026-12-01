@@ -1681,8 +1681,11 @@ function renderFinance() {
 
   const income = sumOf(monthTx, "income");
   const expense = sumOf(monthTx, "expense");
-  const balance = income - expense;
-  const totalBalance = sumOf(all, "income") - sumOf(all, "expense");
+  /* Saldo awal = semua transaksi sebelum tanggal 1 bulan ini, jadi sisa bulan lalu terbawa */
+  const start = new Date(year, month, 1);
+  const net = list => sumOf(list, "income") - sumOf(list, "expense");
+  const opening = net(all.filter(tx => parseLocalDate(tx.date) < start));
+  const balance = opening + income - expense;
 
   /* Header bulan */
   document.getElementById("fin-month-label").textContent = `${MONTHS[month]} ${year}`;
@@ -1695,7 +1698,7 @@ function renderFinance() {
   balanceEl.classList.toggle("negative", balance < 0);
   document.getElementById("fin-income").textContent = formatRupiah(income);
   document.getElementById("fin-expense").textContent = formatRupiah(expense);
-  document.getElementById("fin-total-balance").textContent = formatRupiah(totalBalance);
+  document.getElementById("fin-total-balance").textContent = formatRupiah(opening);
 
   /* Anggaran */
   const budget = getBudget();
@@ -1856,8 +1859,8 @@ function updateMoreSummary() {
   if (!caption) return;
 
   const now = new Date();
-  const monthTx = getTransactions()
-    .filter(tx => finInMonth(tx, now.getFullYear(), now.getMonth()));
+  const end = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const monthTx = getTransactions().filter(tx => parseLocalDate(tx.date) < end);
 
   if (!monthTx.length) {
     caption.textContent = "Catat uang masuk dan keluar";
@@ -1867,7 +1870,7 @@ function updateMoreSummary() {
   const balance = monthTx.reduce(
     (sum, tx) => sum + (finType(tx) === "income" ? 1 : -1) * Number(tx.amount), 0
   );
-  caption.textContent = `Saldo bulan ini ${formatRupiah(balance)}`;
+  caption.textContent = `Saldo ${formatRupiah(balance)}`;
 }
 
 /* ---------- Form transaksi ---------- */
