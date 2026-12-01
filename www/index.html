@@ -52,280 +52,79 @@
     </div>
   </header>
 
-  <!-- FOKUS HARI INI -->
-  <section class="home-section focus-section">
-
-    <div class="section-heading">
-      <div>
-        <span class="section-kicker">PRODUKTIVITAS</span>
-        <h2>Fokus hari ini</h2>
-      </div>
-
-      <span class="live-indicator">
-        <span></span>
-        Hari ini
-      </span>
-    </div>
-
-    <div class="focus-card">
-
-      <div class="focus-card-top">
-        <div class="focus-icon">
-          <svg viewBox="0 0 24 24">
-            <circle cx="12" cy="13" r="8"/>
-            <path d="M12 9v4l3 2"/>
-            <path d="M9 2h6M12 2v3"/>
-          </svg>
-        </div>
-
-        <span class="focus-tag">TARGET HARIAN</span>
-      </div>
-
-      <div class="focus-main">
-        <div>
-          <div class="focus-time">
-            <span id="focus-hours">00</span>
-            <small>jam</small>
-            <span id="focus-minutes">00</span>
-            <small>menit</small>
-          </div>
-
-          <p class="focus-description">
-            Waktu belajar produktifmu
-          </p>
-        </div>
-
-        <div class="focus-ring" id="focus-ring"
-             role="img" aria-label="Progres fokus 0 persen">
-          <div class="focus-ring-inner">
-            <strong id="focus-percent">0%</strong>
-          </div>
-        </div>
-      </div>
-
-      <div class="focus-progress-track">
-        <div class="focus-progress-fill" id="focus-progress"></div>
-      </div>
-
-      <div class="focus-footer">
-        <span id="focus-status">Belum ada sesi fokus</span>
-        <span id="focus-target">Target 2 jam</span>
-      </div>
-
-      <button class="primary-action" data-go="focus">
-        <span>Mulai fokus</span>
-        <svg viewBox="0 0 24 24">
-          <path d="m9 18 6-6-6-6"/>
-        </svg>
-      </button>
-
-    </div>
-  </section>
+  <!-- daily.js menyisipkan kartu target 90 hari + prioritas tepat di sini -->
 
   <!-- RUTINITAS -->
   <section class="home-section rt-home">
-    <div class="section-heading">
-      <div>
-        <span class="section-kicker">PROGRAM HARIAN</span>
-        <h2>Rutinitas hari ini</h2>
-      </div>
-      <button class="text-action" data-go="routine">
-        Buka
-        <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
-      </button>
+    <div class="home-label">
+      <span>Rutinitas</span>
+      <button class="text-action" data-go="routine">Buka <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
     <div id="rt-home-body"></div>
   </section>
 
-  <!-- RINGKASAN TUGAS -->
-  <section class="home-section">
-
-    <div class="section-heading">
-      <div>
-        <span class="section-kicker">AKADEMIK</span>
-        <h2>Ringkasan tugas</h2>
+  <!-- FOKUS -->
+  <section class="home-section focus-section">
+    <div class="home-label">
+      <span>Fokus hari ini</span>
+      <button class="text-action" data-go="focus">Mulai <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+    </div>
+    <div class="focus-card">
+      <div class="focus-ring" id="focus-ring" role="img" aria-label="Progres fokus 0 persen">
+        <div class="focus-ring-inner"><strong id="focus-percent">0%</strong></div>
       </div>
-
-      <button class="text-action" data-go="tasks">
-        Lihat semua
-        <svg viewBox="0 0 24 24">
-          <path d="m9 18 6-6-6-6"/>
-        </svg>
+      <div class="focus-compact-main">
+        <div class="focus-time">
+          <span id="focus-hours">00</span><small>jam</small>
+          <span id="focus-minutes">00</span><small>menit</small>
+        </div>
+        <div class="focus-compact-sub">
+          <span id="focus-status">Belum ada sesi fokus</span>
+          <span id="focus-target">Target 2 jam</span>
+        </div>
+        <div class="focus-progress-track"><div class="focus-progress-fill" id="focus-progress"></div></div>
+      </div>
+      <button class="focus-go" data-go="focus" aria-label="Mulai fokus">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
       </button>
     </div>
-
-    <div class="stats-grid">
-
-      <div class="stat-card">
-        <div class="stat-icon purple">
-          <svg viewBox="0 0 24 24">
-            <path d="M8 4h12v16H4V4h4Z"/>
-            <path d="M8 2v4M16 2v4M4 9h16"/>
-          </svg>
-        </div>
-        <span class="stat-label">Belum selesai</span>
-        <strong id="task-pending">0</strong>
-        <span class="stat-caption">Tugas aktif</span>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-icon green">
-          <svg viewBox="0 0 24 24">
-            <path d="m5 12 4 4L19 6"/>
-            <circle cx="12" cy="12" r="10"/>
-          </svg>
-        </div>
-        <span class="stat-label">Selesai</span>
-        <strong id="task-completed">0</strong>
-        <span class="stat-caption">Tugas dikerjakan</span>
-      </div>
-
-    </div>
-
   </section>
 
-  <!-- TUGAS TERDEKAT -->
+  <!-- TUGAS (ringkasan + terdekat) -->
   <section class="home-section">
-
-    <div class="section-heading">
-      <div>
-        <span class="section-kicker">JANGAN TERLEWAT</span>
-        <h2>Tugas terdekat</h2>
-      </div>
+    <div class="home-label">
+      <span>Tugas</span>
+      <button class="text-action" data-go="tasks">Lihat semua <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
-
-    <div class="upcoming-list" id="upcoming-tasks">
-
-      <div class="empty-state">
-        <div class="empty-icon">
-          <svg viewBox="0 0 24 24">
-            <path d="M8 4h12v16H4V4h4Z"/>
-            <path d="M8 2v4M16 2v4M4 9h16"/>
-          </svg>
-        </div>
-        <strong>Belum ada tugas</strong>
-        <p>Tugas yang kamu tambahkan akan muncul di sini.</p>
-        <button class="small-action" data-go="tasks">
-          Tambah tugas
-        </button>
+    <div class="home-card">
+      <div class="task-counts">
+        <div><strong id="task-pending">0</strong><span>aktif</span></div>
+        <div><strong id="task-completed">0</strong><span>selesai</span></div>
       </div>
-
+      <div class="upcoming-list" id="upcoming-tasks"></div>
     </div>
-
   </section>
 
   <!-- KEUANGAN -->
   <section class="home-section finance-section">
-
-    <div class="section-heading">
-      <div>
-        <span class="section-kicker">MANAJEMEN UANG</span>
-        <h2>Keuangan</h2>
-      </div>
-
-      <span class="month-label" id="finance-month">Bulan ini</span>
+    <div class="home-label">
+      <span class="home-label-l"><span>Keuangan</span><span class="home-label-sub" id="finance-month">Bulan ini</span></span>
+      <button class="text-action" data-go="finance">Detail <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
-
-    <div class="finance-card">
-
-      <div class="finance-top">
-        <div class="finance-icon">
-          <svg viewBox="0 0 24 24">
-            <rect x="3" y="5" width="18" height="14" rx="3"/>
-            <path d="M3 10h18M16 15h2"/>
-          </svg>
-        </div>
-
-        <span class="finance-caption">TOTAL PENGELUARAN</span>
-      </div>
-
-      <strong class="finance-amount" id="finance-total">
-        Rp0
-      </strong>
-
-      <div class="finance-budget">
+    <div class="finance-compact">
+      <div class="finance-line">
         <div>
-          <span>Anggaran bulanan</span>
-          <strong id="finance-budget-text">Belum diatur</strong>
+          <span class="finance-caption">PENGELUARAN BULAN INI</span>
+          <strong class="finance-amount" id="finance-total">Rp0</strong>
         </div>
-        <span id="finance-percent">0%</span>
+        <span class="finance-pct" id="finance-percent">0%</span>
       </div>
-
-      <div class="finance-progress-track">
-        <div class="finance-progress-fill"
-             id="finance-progress"></div>
-      </div>
-
-      <div class="finance-bottom">
+      <div class="finance-progress-track"><div class="finance-progress-fill" id="finance-progress"></div></div>
+      <div class="finance-meta">
+        <span>Anggaran <b id="finance-budget-text">Belum diatur</b></span>
         <span id="finance-remaining">Atur anggaranmu</span>
-        <button data-go="finance" class="finance-link">
-          Detail
-          <svg viewBox="0 0 24 24">
-            <path d="m9 18 6-6-6-6"/>
-          </svg>
-        </button>
-      </div>
-
-    </div>
-
-  </section>
-
-  <!-- AKSES CEPAT -->
-  <section class="home-section quick-section">
-
-    <div class="section-heading">
-      <div>
-        <span class="section-kicker">AKSES CEPAT</span>
-        <h2>Mulai sesuatu</h2>
       </div>
     </div>
-
-    <div class="quick-grid">
-
-      <button class="quick-card" data-go="tasks">
-        <div class="quick-icon purple">
-          <svg viewBox="0 0 24 24">
-            <path d="M12 5v14M5 12h14"/>
-          </svg>
-        </div>
-        <strong>Tambah tugas</strong>
-        <span>Catat pekerjaanmu</span>
-      </button>
-
-      <button class="quick-card" data-go="notes">
-        <div class="quick-icon blue">
-          <svg viewBox="0 0 24 24">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <path d="M14 2v6h6M8 13h8M8 17h6"/>
-          </svg>
-        </div>
-        <strong>Buat catatan</strong>
-        <span>Simpan ide dan materi</span>
-      </button>
-
-      <button class="quick-card" data-go="focus">
-        <div class="quick-icon orange">
-          <svg viewBox="0 0 24 24">
-            <circle cx="12" cy="13" r="8"/>
-            <path d="M12 9v4l3 2"/>
-          </svg>
-        </div>
-        <strong>Mulai belajar</strong>
-        <span>Bangun konsentrasi</span>
-      </button>
-
-      <button class="quick-card" data-go="more">
-        <div class="quick-icon green">
-          <svg viewBox="0 0 24 24">
-            <path d="M3 7h18M3 12h18M3 17h18"/>
-          </svg>
-        </div>
-        <strong>Eksplorasi</strong>
-        <span>Fitur lainnya</span>
-      </button>
-
-    </div>
-
   </section>
 
   <div class="home-bottom-space"></div>
@@ -625,6 +424,16 @@
         <section class="fin-card">
           <div class="fin-card-head"><div><span class="section-kicker">MINGGU INI</span><h2>Ringkasan</h2></div></div>
           <div id="rt-summary"></div>
+        </section>
+
+        <section class="fin-card">
+          <div class="fin-card-head"><div><span class="section-kicker">90 HARI TERAKHIR</span><h2>Konsistensi</h2></div></div>
+          <div class="rt-heatmap" id="rt-heatmap" role="img" aria-label="Peta konsistensi 90 hari"></div>
+          <div class="rt-legend">
+            <span><i class="hm ok"></i>Berhasil</span>
+            <span><i class="hm miss"></i>Terlewat</span>
+            <span><i class="hm rest"></i>Istirahat</span>
+          </div>
         </section>
 
         <section class="fin-card">

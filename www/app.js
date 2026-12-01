@@ -304,10 +304,10 @@ function updateFocusSummary() {
     .style.background = `
       conic-gradient(
         from -90deg,
-        #9CAEFF 0%,
-        #B18CFF ${percentage}%,
-        rgba(255,255,255,.09) ${percentage}%,
-        rgba(255,255,255,.09) 100%
+        var(--accent) 0%,
+        var(--accent) ${percentage}%,
+        rgb(var(--ink) / .09) ${percentage}%,
+        rgb(var(--ink) / .09) 100%
       )
     `;
 

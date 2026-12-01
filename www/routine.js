@@ -282,6 +282,7 @@ function renderRoutine() {
   rtRenderTimeline();
   rtRenderExtras();
   rtRenderSummary();
+  rtRenderHeatmap();
 }
 
 // full=true bila daftar kegiatan berubah (jadwal ulang semua pengingat)
@@ -598,6 +599,26 @@ function rtRenderSummary() {
   }).join("");
 
   el.innerHTML = rows || '<p class="fin-empty-line">Belum ada data minggu ini.</p>';
+}
+
+function rtRenderHeatmap() {
+  const el = document.getElementById("rt-heatmap");
+  if (!el) return;
+
+  const items = rtItems();
+  const log = rtLog();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const start = rtAddDays(today, -89);
+  const lead = (start.getDay() + 6) % 7; // kolom pertama dimulai hari Senin
+
+  const cells = [];
+  for (let i = 0; i < lead; i++) cells.push('<i class="hm pad"></i>');
+  for (let d = start; d <= today; d = rtAddDays(d, 1)) {
+    const key = dateKey(d);
+    cells.push(`<i class="hm ${rtDayInfo(key, d, null, items, log).state}" title="${key}"></i>`);
+  }
+  el.innerHTML = cells.join("");
 }
 
 /* ---------- Render: Home, Lainnya, Fokus ---------- */
