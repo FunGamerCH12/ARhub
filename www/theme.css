@@ -46,7 +46,7 @@
   --ink-mix: 58%;
 }
 
-* { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; }
+* { box-shadow: none !important; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 html, body { background: var(--bg); color: var(--text); }
@@ -118,7 +118,7 @@ body { font-family: var(--font); letter-spacing: -.01em; }
 #home .focus-progress-track { display: none; }
 .focus-go {
   width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center;
-  border: 0; border-radius: 12px; background: var(--accent); color: #fff; cursor: pointer;
+  border: 0; border-radius: 12px; background: var(--accent); color: var(--on-accent); cursor: pointer;
   transition: transform .2s ease;
 }
 .focus-go:active { transform: scale(.93); }
@@ -212,7 +212,7 @@ body { font-family: var(--font); letter-spacing: -.01em; }
   flex: 1; height: 42px; border: 1px solid var(--border); border-radius: 12px;
   background: var(--raised); color: var(--text); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer;
 }
-.dl-btn.primary { border-color: transparent; background: var(--accent); color: #fff; }
+.dl-btn.primary { border-color: transparent; background: var(--accent); color: var(--on-accent); }
 .dl-btn.danger { color: #E5484D; }
 
 /* ----- tema & bahasa di Pengaturan ----- */
@@ -220,7 +220,7 @@ body { font-family: var(--font); letter-spacing: -.01em; }
 .dl-set-label { margin-top: 6px; font-size: 12px; font-weight: 650; color: var(--muted); }
 .seg { display: flex; padding: 3px; gap: 3px; border: 1px solid var(--border); border-radius: 12px; background: var(--inset); }
 .seg button { flex: 1; height: 36px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-.seg .on { background: var(--accent); color: #fff; }
+.seg .on { background: var(--accent); color: var(--on-accent); }
 
 /* =====================================================
    PETA KONSISTENSI 90 HARI (halaman Rutinitas)
@@ -245,7 +245,6 @@ body { font-family: var(--font); letter-spacing: -.01em; }
 
 /* ===== v2: datar, tanpa glow, grain, gradient, atau pil melayang ===== */
 .app-bg,.app-bg-grid,.app-bg-vignette,.orb,.app::before,.app::after{display:none!important}
-*:not(.focus-ring):not(.rt-ring){background-image:none!important}
 .fin-fab,.form-submit,.primary-action,.dialog-btn.confirm,.set-btn.primary,.task-fab,.notes-fab,.timer-main-button,.focus-mode.active,.task-check.checked,.cal-day.is-selected,.set-switch:checked,.cycle-dots i.done,.fin-bar.active .fin-bar-slot i,.fin-track span,.finance-progress-fill,.focus-progress-fill,.focus-today-track span,.rt-progress>span,.tasks-progress-track span{background-color:var(--accent)!important;color:var(--bg)}
 .fin-track span[data-state=warn]{background-color:#E8A317!important}
 .fin-track span[data-state=over],.dialog-btn.confirm.danger{background-color:#D93636!important}

@@ -57,7 +57,8 @@ function goalRow(g, today) {
       h("div", { className: "dl-n" }, h("b", { textContent: n }), h("span", { textContent: "/90" })),
       h("div", { className: "dl-goal" }, h("strong", { textContent: g.title }), h("small", { textContent: note })),
       edit),
-    h("i", { className: "dl-bar" }, h("u", { style: "width:" + (n / .9) + "%" })));
+    h("i", { className: "dl-bar" }, h("u", { style: "width:" + (n / .9) + "%" })),
+    n >= 90 ? h("button", { type: "button", className: "dl-btn primary", textContent: L("Mulai target baru", "Start a new goal"), onclick: () => { localStorage.removeItem("schoolhub.goal"); render(); } }) : "");
 }
 
 function priorities(items, today) {

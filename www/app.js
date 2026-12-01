@@ -492,10 +492,7 @@ function updateFinanceSummary() {
 
   }, 0);
 
-  const budget = Math.max(
-    0,
-    Number(readStorage(STORAGE.budget, 0)) || 0
-  );
+  const budget = getBudget();
 
   const percentage = budget > 0
     ? Math.round(total / budget * 100)
@@ -1661,8 +1658,26 @@ function saveTransactions(list) {
   return true;
 }
 
-function getBudget() {
-  return Math.max(0, Number(readStorage(STORAGE.budget, 0)) || 0);
+function budgetMap() {
+  const v = readStorage(STORAGE.budget, 0);
+  return v && typeof v === "object" ? v : { "0000-00": Number(v) || 0 };
+}
+
+function budgetKey(year, month) {
+  return `${year}-${String(month + 1).padStart(2, "0")}`;
+}
+
+/* Anggaran bulan ini = yang terakhir diatur pada bulan itu atau sebelumnya */
+function getBudget(year = new Date().getFullYear(), month = new Date().getMonth()) {
+  const map = budgetMap();
+  const keys = Object.keys(map).filter(k => k <= budgetKey(year, month)).sort();
+  return keys.length ? Math.max(0, Number(map[keys[keys.length - 1]]) || 0) : 0;
+}
+
+function setBudget(year, month, value) {
+  const map = budgetMap();
+  map[budgetKey(year, month)] = value;
+  return writeStorage(STORAGE.budget, map);
 }
 
 function renderFinance() {
@@ -1701,7 +1716,7 @@ function renderFinance() {
   document.getElementById("fin-total-balance").textContent = formatRupiah(opening);
 
   /* Anggaran */
-  const budget = getBudget();
+  const budget = getBudget(year, month);
   const pct = budget > 0 ? Math.round(expense / budget * 100) : 0;
   const fill = document.getElementById("fin-budget-fill");
   const hint = document.getElementById("fin-budget-hint");
@@ -1896,7 +1911,7 @@ function finFormatAmountInput(input) {
 }
 
 function finParseAmount(value) {
-  return Number(String(value).replace(/\D/g, "")) || 0;
+  return Number(String(value).replace(/\D/g, "").slice(0, 12)) || 0;
 }
 
 function renderFinCategoryGrid(type, selected) {
@@ -1979,7 +1994,7 @@ function handleFinSubmit(event) {
 }
 
 function openFinBudgetForm() {
-  const budget = getBudget();
+  const budget = getBudget(finState.year, finState.month);
   const input = document.getElementById("fin-budget-input");
   input.value = budget > 0 ? budget.toLocaleString("id-ID") : "";
   finOpenOverlay("fin-budget-modal");
@@ -1987,7 +2002,7 @@ function openFinBudgetForm() {
 }
 
 function saveBudgetValue(value) {
-  if (!writeStorage(STORAGE.budget, value)) {
+  if (!setBudget(finState.year, finState.month, value)) {
     showAlert("Anggaran belum bisa disimpan. Periksa ruang penyimpanan browser.");
     return;
   }
@@ -2455,11 +2470,12 @@ async function restoreBackup() {
   if (!ok) return;
 
   try {
-    Object.keys(parsed.data).forEach(key => {
-      if (key.startsWith("schoolhub.") && typeof parsed.data[key] === "string") {
-        localStorage.setItem(key, parsed.data[key]);
-      }
-    });
+    const entries = Object.keys(parsed.data)
+      .filter(key => key.startsWith("schoolhub.") && typeof parsed.data[key] === "string");
+    Object.keys(localStorage)
+      .filter(key => key.startsWith("schoolhub."))
+      .forEach(key => localStorage.removeItem(key));
+    entries.forEach(key => localStorage.setItem(key, parsed.data[key]));
     location.reload();
   } catch (error) {
     showBackupMessage("Gagal memulihkan data.");
