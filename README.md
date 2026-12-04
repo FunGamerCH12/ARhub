@@ -10,7 +10,7 @@
 
 [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20Web-8B7CFF?style=for-the-badge)](#)
 [![Built with](https://img.shields.io/badge/Built%20with-HTML%20%7C%20CSS%20%7C%20JavaScript-F4B860?style=for-the-badge)](#)
-[![App](https://img.shields.io/badge/App-Orbit-111827?style=for-the-badge)](#)
+[![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f?style=for-the-badge)](LICENSE)
 
 </div>
 
@@ -18,7 +18,7 @@
 
 ## ✨ Tentang Orbit
 
-**Orbit** adalah aplikasi produktivitas yang dirancang untuk membantu kamu mengelola aktivitas sehari-hari dalam satu tempat. Mulai dari menyusun tugas, membangun rutinitas, mencatat ide, menjaga fokus, hingga memantau keuangan.
+**Orbit** adalah aplikasi produktivitas yang dirancang untuk membantu mengelola aktivitas sehari-hari dalam satu tempat. Mulai dari menyusun tugas, membangun rutinitas, mencatat ide, menjaga fokus, hingga memantau keuangan.
 
 Dengan antarmuka minimalis dan pengalaman mobile-first, Orbit membantu aktivitas harian terasa lebih terarah tanpa membuat semuanya menjadi rumit.
 
@@ -80,6 +80,7 @@ ARhub/
 │   ├── daily.js       # Fitur aktivitas harian
 │   ├── routine.js     # Pengelolaan rutinitas
 │   └── theme.css      # Tampilan aplikasi
+├── LICENSE            # Lisensi MIT
 └── README.md
 ```
 
@@ -109,7 +110,11 @@ Ide, laporan bug, dan saran pengembangan sangat terbuka. Silakan buat **Issue** 
 
 ## 📄 Lisensi
 
-Informasi lisensi akan mengikuti file lisensi yang tersedia di repository.
+Orbit menggunakan **MIT License**. Kamu bebas menggunakan, menyalin, memodifikasi, dan mendistribusikan perangkat lunak ini sesuai ketentuan lisensi.
+
+Lihat file LICENSE untuk teks lisensi lengkap.
+
+**Catatan:** Lisensi MIT hanya dapat diberikan untuk kode dan aset yang memang menjadi hak atau kewenangan pemberi lisensi. Komponen pihak ketiga tetap mengikuti lisensi masing-masing.
 
 ---
 
