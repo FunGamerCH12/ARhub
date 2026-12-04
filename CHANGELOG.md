@@ -35,5 +35,19 @@ Format mengikuti prinsip Keep a Changelog dan menggunakan Semantic Versioning.
 ## Unreleased
 
 ### Fixed
+- Validasi tanggal kini menolak tanggal kalender yang tidak mungkin.
+- Pemulihan cadangan menolak data kosong/rusak, membatasi ukuran dan jumlah entri, serta mencoba mengembalikan data sebelumnya jika proses gagal.
+- Cadangan otomatis harian diperbarui dengan kondisi data terbaru, bukan hanya menyimpan snapshot pertama pada hari itu.
+- Pemulihan cadangan otomatis menggunakan validasi dan mekanisme pemulihan yang sama.
+- Data rutinitas dari cadangan divalidasi sebelum dirender; ID HTML di-escape untuk mencegah injeksi markup.
+- Pengingat tunda rutinitas yang sudah tidak relevan dibatalkan saat daftar atau pengaturan pengingat berubah.
+- Penanganan kegagalan penyimpanan ditambahkan pada target 90 hari, prioritas harian, dan preferensi.
+- Build APK kini wajib memakai keystore release yang valid; build debug tidak lagi dapat dipublikasikan sebagai APK terbaru.
+
+### Changed
+- README diperbarui dengan tautan unduhan APK langsung tanpa ZIP.
+
+
+### Fixed
 - Memperbaiki posisi notifikasi **Batalkan** setelah penghapusan agar tampil di atas tombol aksi mengambang (Tambah Tugas, Catatan, dan Pengeluaran), sehingga tidak tertutup dan tetap dapat digunakan.
 - Perbaikan telah diuji pada aplikasi Android.
