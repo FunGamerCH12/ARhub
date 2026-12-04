@@ -120,9 +120,32 @@ function rtTodayKey() {
 
 function rtItems() {
   const raw = readStorage(RT_KEYS.items, []);
-  return Array.isArray(raw)
-    ? raw.filter(it => it && it.id && it.name && it.time && Array.isArray(it.days))
-    : [];
+  if (!Array.isArray(raw)) return [];
+
+  const seenIds = new Set();
+  const seenNids = new Set();
+  return raw.filter(it => {
+    if (!it || typeof it !== "object" || Array.isArray(it)) return false;
+    const id = String(it.id ?? "");
+    const name = typeof it.name === "string" ? it.name.trim() : "";
+    const time = typeof it.time === "string" ? it.time : "";
+    const nid = Number(it.nid);
+    const valid =
+      /^[A-Za-z0-9_-]{1,80}$/.test(id) &&
+      name.length > 0 && name.length <= 80 &&
+      /^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(time) &&
+      Array.isArray(it.days) && it.days.length > 0 &&
+      it.days.every(day => Number.isInteger(day) && day >= 0 && day <= 6) &&
+      RT_CAT_ORDER.includes(it.cat) &&
+      typeof it.created === "string" && Boolean(parseLocalDate(it.created)) &&
+      Number.isSafeInteger(nid) && nid > 0 &&
+      !seenIds.has(id) && !seenNids.has(nid);
+
+    if (!valid) return false;
+    seenIds.add(id);
+    seenNids.add(nid);
+    return true;
+  });
 }
 
 function rtLog() {
@@ -446,8 +469,8 @@ function rtRenderTimeline() {
     let actions = "";
     if (late) {
       actions = `<div class="rt-late-actions">
-        ${isToday ? `<button type="button" data-rt-act="snooze" data-id="${it.id}">Tunda 30 menit</button>` : ""}
-        <button type="button" data-rt-act="skip" data-id="${it.id}">Lewati</button>
+        ${isToday ? `<button type="button" data-rt-act="snooze" data-id="${rtEsc(it.id)}">Tunda 30 menit</button>` : ""}
+        <button type="button" data-rt-act="skip" data-id="${rtEsc(it.id)}">Lewati</button>
       </div>`;
     }
 
@@ -457,11 +480,11 @@ function rtRenderTimeline() {
         <div class="rt-rail"><span class="rt-node"></span></div>
         <div class="rt-body">
           <div class="rt-card">
-            <button type="button" class="rt-card-main" data-rt-edit="${it.id}" aria-label="Ubah ${rtEsc(it.name)}">
+            <button type="button" class="rt-card-main" data-rt-edit="${rtEsc(it.id)}" aria-label="Ubah ${rtEsc(it.name)}">
               <i class="rt-ico">${rtSvg(RT_ICON[it.cat] || RT_ICON.lainnya)}</i>
               <span class="rt-text"><strong>${rtEsc(it.name)}</strong><small>${sub.join(" · ")}</small></span>
             </button>
-            <button type="button" class="rt-check ${isDone ? "checked" : ""}" data-rt-act="toggle" data-id="${it.id}"
+            <button type="button" class="rt-check ${isDone ? "checked" : ""}" data-rt-act="toggle" data-id="${rtEsc(it.id)}"
               aria-pressed="${isDone}" aria-label="${isDone ? "Tandai belum selesai" : "Tandai selesai"}" ${isFuture ? "disabled" : ""}>
               ${isDone ? rtSvg(RT_ICON.check) : ""}
             </button>
@@ -775,6 +798,10 @@ function rtToast(text) {
 async function rtSnooze(id) {
   const item = rtItems().find(it => it.id === id);
   if (!item) return;
+  if (!item.remind || !rtRemindEnabled()) {
+    rtToast("Pengingat untuk kegiatan ini sedang nonaktif");
+    return;
+  }
 
   const plugin = Notifier.plugin();
   if (!plugin) {
@@ -1024,8 +1051,16 @@ async function rtSyncNotifications(full = true) {
     const pending = await plugin.getPending();
     const list = (pending && pending.notifications) || [];
 
+    const items = rtItems();
+    const activeSnoozeIds = new Set(
+      rtRemindEnabled()
+        ? items.filter(it => it.remind).map(it => RT_SNOOZE_BASE + ((Number(it.nid) || 0) % 900))
+        : []
+    );
     const stale = list.filter(n =>
-      n.id === RT_STREAK_NOTIF_ID || (full && n.id >= RT_ID_BASE)
+      n.id === RT_STREAK_NOTIF_ID ||
+      (full && n.id >= RT_ID_BASE) ||
+      (full && n.id >= RT_SNOOZE_BASE && n.id < RT_SNOOZE_BASE + 900 && !activeSnoozeIds.has(n.id))
     );
     if (stale.length) await plugin.cancel({ notifications: stale.map(n => ({ id: n.id })) });
 
@@ -1034,7 +1069,7 @@ async function rtSyncNotifications(full = true) {
     const batch = [];
 
     if (full && rtRemindEnabled()) {
-      rtItems().filter(it => it.remind).forEach(it => {
+      items.filter(it => it.remind).forEach(it => {
         const cat = RT_CATS[it.cat] || RT_CATS.lainnya;
         const [hour, minute] = it.time.split(":").map(Number);
         it.days.forEach(d => {
