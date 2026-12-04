@@ -2,7 +2,18 @@
 (() => {
 const $ = s => document.querySelector(s);
 const ls = (k, d) => { try { return JSON.parse(localStorage.getItem("schoolhub." + k)) ?? d } catch { return d } };
-const sv = (k, v) => localStorage.setItem("schoolhub." + k, JSON.stringify(v));
+const sv = (k, v) => {
+  try {
+    localStorage.setItem("schoolhub." + k, JSON.stringify(v));
+    return true;
+  } catch (error) {
+    console.warn("Gagal menyimpan data harian:", k, error);
+    return false;
+  }
+};
+const saveError = () => {
+  if (typeof window.showAlert === "function") window.showAlert(L("Data tidak tersimpan. Periksa ruang penyimpanan perangkat.", "Data was not saved. Check available device storage."));
+};
 const K = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const h = (t, a = {}, ...c) => { const e = document.createElement(t); Object.assign(e, a); e.append(...c); return e };
 const icon = d => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.innerHTML = d; return s };
@@ -27,7 +38,7 @@ function goalForm(g) {
     const t = title.value.trim();
     if (!t) { title.focus(); return; }
     const today = K(new Date());
-    sv("goal", g ? { ...g, title: t, id: ident.value.trim() } : { title: t, start: today, id: ident.value.trim() });
+    if (!sv("goal", g ? { ...g, title: t, id: ident.value.trim() } : { title: t, start: today, id: ident.value.trim() })) { saveError(); return; }
     editing = false; render();
   };
   title.addEventListener("keydown", e => { if (e.key === "Enter") save(); });
@@ -62,7 +73,11 @@ function goalRow(g, today) {
 }
 
 function priorities(items, today) {
-  const save = refocus => { sv("top3", { d: today, items }); render(); if (refocus) setTimeout(() => { const i = card.querySelector(".dl-add input"); if (i) i.focus(); }, 30); };
+  const save = refocus => {
+    if (!sv("top3", { d: today, items })) { saveError(); return; }
+    render();
+    if (refocus) setTimeout(() => { const i = card.querySelector(".dl-add input"); if (i) i.focus(); }, 30);
+  };
   const doneN = items.filter(x => x.done).length;
   const list = h("ul", { className: "dl-l" }, ...items.map((x, j) => {
     const box = h("input", { type: "checkbox", checked: x.done, onchange: e => { x.done = e.target.checked; save(false); } });
