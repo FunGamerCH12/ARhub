@@ -956,21 +956,31 @@ async function rtSubmitForm(event) {
   const meta = rtMeta();
   const cat = catInput ? catInput.value : "lainnya";
 
+  let allocatedNid = null;
   if (rtEditId) {
     const target = items.find(it => it.id === rtEditId);
     if (target) Object.assign(target, { name, time, cat, days, remind });
   } else {
+    allocatedNid = Math.max(
+      meta.nextNid,
+      ...items.map(it => Number(it.nid) + 1).filter(Number.isSafeInteger),
+      1
+    );
     items.push({
       id: rtUid(),
-      nid: meta.nextNid,
+      nid: allocatedNid,
       name, time, cat, days, remind,
       created: rtTodayKey()
     });
-    meta.nextNid += 1;
-    writeStorage(RT_KEYS.meta, meta);
   }
 
   if (!rtSaveItems(items)) return;
+  if (allocatedNid !== null) {
+    meta.nextNid = allocatedNid + 1;
+    if (!writeStorage(RT_KEYS.meta, meta)) {
+      console.warn("Nomor rutinitas akan dipulihkan dari daftar kegiatan pada penambahan berikutnya.");
+    }
+  }
   rtCloseForm();
   if (remind) await Notifier.ensurePermission(true);
   rtRefresh(true);
@@ -998,11 +1008,16 @@ async function rtAddTemplate(key) {
   const meta = rtMeta();
   let added = 0;
 
+  let nextNid = Math.max(
+    meta.nextNid,
+    ...items.map(it => Number(it.nid) + 1).filter(Number.isSafeInteger),
+    1
+  );
   tpl.items.forEach(t => {
     if (items.some(it => it.name === t.name && it.time === t.time)) return;
     items.push({
       id: rtUid(),
-      nid: meta.nextNid,
+      nid: nextNid++,
       name: t.name,
       time: t.time,
       cat: t.cat,
@@ -1010,7 +1025,6 @@ async function rtAddTemplate(key) {
       remind: true,
       created: rtTodayKey()
     });
-    meta.nextNid += 1;
     added += 1;
   });
 
@@ -1019,8 +1033,11 @@ async function rtAddTemplate(key) {
     return;
   }
 
-  writeStorage(RT_KEYS.meta, meta);
   if (!rtSaveItems(items)) return;
+  meta.nextNid = nextNid;
+  if (!writeStorage(RT_KEYS.meta, meta)) {
+    console.warn("Nomor rutinitas akan dipulihkan dari daftar kegiatan pada penambahan berikutnya.");
+  }
 
   await Notifier.ensurePermission(true);
   rtRefresh(true);
