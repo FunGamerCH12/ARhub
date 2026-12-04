@@ -46,10 +46,10 @@
       return data;
     }
 
-    function validate(data) {
+    function validate(data, allowEmpty = false) {
       if (!data || typeof data !== "object" || Array.isArray(data)) return null;
       const keys = Object.keys(data);
-      if (!keys.length || keys.length > MAX_KEYS) return null;
+      if ((!keys.length && !allowEmpty) || keys.length > MAX_KEYS) return null;
 
       const entries = [];
       let totalBytes = 0;
@@ -90,7 +90,7 @@
         catch (error) { return false; }
       }
 
-      const previous = validate(journal.before);
+      const previous = validate(journal.before, true);
       if (!previous) {
         console.error("Snapshot pemulihan Orbit tidak valid; jurnal dipertahankan.");
         return false;
@@ -110,7 +110,7 @@
       if (!entries) return { ok: false, reason: "invalid" };
 
       const before = snapshot();
-      const previousEntries = validate(before);
+      const previousEntries = validate(before, true);
       if (!previousEntries) return { ok: false, reason: "current-data-invalid" };
 
       const journal = { version: FORMAT_VERSION, state: "apply", before };
