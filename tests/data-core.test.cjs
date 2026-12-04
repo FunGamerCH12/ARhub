@@ -123,3 +123,17 @@ test("journal cleanup failure does not undo a completed restore", () => {
   assert.equal(storage.getItem("schoolhub.tasks"), '[{"id":"new"}]');
   assert.equal(JSON.parse(storage.getItem(JOURNAL_KEY)).state, "done");
 });
+
+test("unrecoverable journal blocks reads and writes instead of exposing partial data", () => {
+  const storage = new MemoryStorage({
+    "schoolhub.tasks": '[{"id":"partial"}]',
+    [JOURNAL_KEY]: JSON.stringify({ version: 999, state: "unknown", before: {} })
+  });
+  const core = create(storage);
+  assert.equal(core.recoverPendingRestore(), false);
+  assert.equal(core.isReady(), false);
+  assert.deepEqual(core.read("schoolhub.tasks", []), []);
+  assert.equal(core.write("schoolhub.tasks", []), false);
+  assert.equal(core.restoreSnapshot({ "schoolhub.tasks": "[]" }).ok, false);
+  assert.notEqual(storage.getItem(JOURNAL_KEY), null);
+});
