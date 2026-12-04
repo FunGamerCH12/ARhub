@@ -47,6 +47,14 @@ function writeStorage(key, value) {
   }
 }
 
+if (window.OrbitDataCore && !window.OrbitDataCore.isReady()) {
+  window.addEventListener("load", () => {
+    if (typeof showAlert === "function") {
+      showAlert("Orbit menahan akses data karena pemulihan cadangan belum berhasil. Jangan hapus data aplikasi. Hubungi pengembang dengan informasi log pemulihan.", "Pemulihan data diperlukan");
+    }
+  }, { once: true });
+}
+
 /* =====================================
    NAVIGATION
 ===================================== */
