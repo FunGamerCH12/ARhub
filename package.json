@@ -4,7 +4,8 @@
   "private": true,
   "description": "Orbit - Pelacak harian: tugas, fokus, uang, dan rutinitas",
   "scripts": {
-    "sync": "npx cap sync android"
+    "sync": "npx cap sync android",
+    "test": "node --test tests/*.test.cjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
