@@ -207,7 +207,7 @@ function dateKey(date = new Date()) {
 }
 
 function parseLocalDate(value) {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return null;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
 
   const [year, month, day] = value.split("-").map(Number);
   if (month < 1 || month > 12 || day < 1 || day > 31) return null;
@@ -2461,7 +2461,7 @@ function validateBackupData(data) {
 
   for (const key of keys) {
     const value = data[key];
-    if (!/^schoolhub\\.[a-zA-Z0-9._-]{1,100}$/.test(key) || typeof value !== "string") return null;
+    if (!/^schoolhub\.[a-zA-Z0-9._-]{1,100}$/.test(key) || typeof value !== "string") return null;
     if (value.length > 2 * 1024 * 1024) return null;
 
     try {
