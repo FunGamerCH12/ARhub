@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-apk
@@ -91,21 +91,26 @@ jobs:
             ./gradlew assembleDebug
           fi
 
-      - name: Rapikan nama APK
-        id: apk
+      - name: Siapkan APK untuk unduhan langsung
         run: |
           if [ "${{ steps.key.outputs.signed }}" = "true" ]; then
             SRC=android/app/build/outputs/apk/release/app-release.apk
           else
             SRC=android/app/build/outputs/apk/debug/app-debug.apk
           fi
-          OUT="Orbit-v${VERSION_NAME}-build${GITHUB_RUN_NUMBER}.apk"
-          cp "$SRC" "$OUT"
-          echo "file=$OUT" >> "$GITHUB_OUTPUT"
+          cp "$SRC" "$RUNNER_TEMP/Orbit.apk"
+          cp "$SRC" "$RUNNER_TEMP/Orbit-v${VERSION_NAME}-build${GITHUB_RUN_NUMBER}.apk"
 
-      - name: Upload APK sebagai Actions Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: orbit-apk-build-${{ github.run_number }}
-          path: ${{ steps.apk.outputs.file }}
-          retention-days: 14
+      - name: Publikasikan APK langsung (tanpa ZIP dan tanpa Release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan apk-downloads
+          git rm -rf . || true
+          cp "$RUNNER_TEMP/Orbit.apk" ./Orbit.apk
+          cp "$RUNNER_TEMP/Orbit-v${VERSION_NAME}-build${GITHUB_RUN_NUMBER}.apk" "./Orbit-v${VERSION_NAME}-build${GITHUB_RUN_NUMBER}.apk"
+          git add Orbit.apk "Orbit-v${VERSION_NAME}-build${GITHUB_RUN_NUMBER}.apk"
+          git commit -m "Publish Orbit v${VERSION_NAME} build ${GITHUB_RUN_NUMBER}"
+          git push origin HEAD:apk-downloads --force
