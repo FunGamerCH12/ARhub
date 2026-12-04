@@ -1,1 +1,122 @@
-# Orbit
+<!-- Orbit README -->
+
+<div align="center">
+
+# ✦ ORBIT
+
+### Stay Focused. Stay Organized.
+
+**Satu ruang untuk mengatur tugas, fokus, rutinitas, catatan, dan keuangan.**
+
+[![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20Web-8B7CFF?style=for-the-badge)](#)
+[![Built with](https://img.shields.io/badge/Built%20with-HTML%20%7C%20CSS%20%7C%20JavaScript-F4B860?style=for-the-badge)](#)
+[![App](https://img.shields.io/badge/App-Orbit-111827?style=for-the-badge)](#)
+
+</div>
+
+---
+
+## ✨ Tentang Orbit
+
+**Orbit** adalah aplikasi produktivitas yang dirancang untuk membantu kamu mengelola aktivitas sehari-hari dalam satu tempat. Mulai dari menyusun tugas, membangun rutinitas, mencatat ide, menjaga fokus, hingga memantau keuangan.
+
+Dengan antarmuka minimalis dan pengalaman mobile-first, Orbit membantu aktivitas harian terasa lebih terarah tanpa membuat semuanya menjadi rumit.
+
+> Fokus pada hal penting. Bangun kebiasaan baik. Bergerak menuju tujuan.
+
+## 🚀 Fitur Utama
+
+| Fitur | Deskripsi |
+| --- | --- |
+| 🏠 **Dashboard** | Ringkasan aktivitas, prioritas harian, dan progres. |
+| ✅ **Task Manager** | Buat, atur, dan pantau daftar tugas. |
+| ⏱️ **Focus Timer** | Sesi fokus bergaya Pomodoro untuk membantu mengelola waktu. |
+| 📝 **Notes** | Simpan ide, catatan, dan informasi penting. |
+| 🔁 **Routine Tracker** | Bangun rutinitas dan pantau konsistensi. |
+| 💰 **Finance Tracker** | Catat pemasukan, pengeluaran, dan anggaran. |
+| 🎯 **90-Day Goals** | Susun target jangka menengah dan pantau perkembangannya. |
+| 📅 **Daily Priorities** | Tentukan tiga prioritas utama setiap hari. |
+| ⚙️ **Settings** | Atur preferensi dan pengelolaan data aplikasi. |
+
+## 🎨 Pengalaman Pengguna
+
+- **Minimal & modern** — tampilan gelap dengan hierarki visual yang jelas.
+- **Mobile-first** — dirancang untuk penggunaan di layar ponsel.
+- **Smooth interaction** — navigasi dan komponen dibuat agar terasa responsif.
+- **Liquid Glass inspired UI** — sentuhan visual transparan dan modern.
+- **Haptic feedback** — dukungan getaran pada perangkat yang kompatibel.
+- **Reduced motion** — memperhatikan preferensi gerakan pengguna.
+
+## 📱 Android
+
+Orbit dapat dijalankan sebagai aplikasi web dan dikemas untuk Android menggunakan **Capacitor**.
+
+Dukungan Android mencakup:
+- Notifikasi lokal melalui plugin Capacitor.
+- Pengingat sesi fokus.
+- Haptic feedback pada perangkat yang mendukung.
+- Proses build APK melalui GitHub Actions.
+
+## 🧰 Teknologi
+
+| Teknologi | Penggunaan |
+| --- | --- |
+| HTML5 | Struktur aplikasi |
+| CSS3 | Styling dan responsive layout |
+| JavaScript | Logika dan interaksi aplikasi |
+| Capacitor | Integrasi aplikasi web dengan Android |
+| Local Notifications | Notifikasi lokal Android |
+| GitHub Actions | Otomatisasi build |
+
+## 📂 Struktur Proyek
+
+```text
+ARhub/
+├── .github/
+│   └── workflows/     # Otomatisasi build
+├── www/
+│   ├── index.html     # Struktur aplikasi
+│   ├── app.js         # Logika utama
+│   ├── daily.js       # Fitur aktivitas harian
+│   ├── routine.js     # Pengelolaan rutinitas
+│   └── theme.css      # Tampilan aplikasi
+└── README.md
+```
+
+*Struktur dapat berkembang mengikuti pembaruan proyek.*
+
+## 📦 Instalasi
+
+### Menggunakan versi Android
+1. Buka halaman repository ini.
+2. Masuk ke tab **Actions** untuk melihat proses build yang tersedia.
+3. Jika tersedia, unduh APK dari artifact atau halaman Release.
+4. Instal APK pada perangkat Android.
+
+### Menjalankan versi web
+Gunakan web server lokal untuk menyajikan folder aplikasi sesuai konfigurasi proyek. Jangan membuka file HTML secara langsung apabila fitur tertentu membutuhkan konteks server.
+
+## 🗺️ Roadmap
+
+- [ ] Penyempurnaan pengalaman pengguna.
+- [ ] Peningkatan stabilitas notifikasi Android.
+- [ ] Optimalisasi performa perangkat mobile.
+- [ ] Pengembangan fitur produktivitas berikutnya.
+
+## 🤝 Kontribusi
+
+Ide, laporan bug, dan saran pengembangan sangat terbuka. Silakan buat **Issue** untuk melaporkan masalah atau mengusulkan fitur.
+
+## 📄 Lisensi
+
+Informasi lisensi akan mengikuti file lisensi yang tersedia di repository.
+
+---
+
+<div align="center">
+
+**ORBIT**
+
+*Make every day count.*
+
+</div>
