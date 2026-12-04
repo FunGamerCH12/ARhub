@@ -124,7 +124,7 @@ function rtItems() {
 
   const seenIds = new Set();
   const seenNids = new Set();
-  return raw.filter(it => {
+  return raw.slice(0, 500).filter(it => {
     if (!it || typeof it !== "object" || Array.isArray(it)) return false;
     const id = String(it.id ?? "");
     const name = typeof it.name === "string" ? it.name.trim() : "";
@@ -134,11 +134,13 @@ function rtItems() {
       /^[A-Za-z0-9_-]{1,80}$/.test(id) &&
       name.length > 0 && name.length <= 80 &&
       /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time) &&
-      Array.isArray(it.days) && it.days.length > 0 &&
+      Array.isArray(it.days) && it.days.length > 0 && it.days.length <= 7 &&
       it.days.every(day => Number.isInteger(day) && day >= 0 && day <= 6) &&
+      new Set(it.days).size === it.days.length &&
       RT_CAT_ORDER.includes(it.cat) &&
+      typeof it.remind === "boolean" &&
       typeof it.created === "string" && Boolean(parseLocalDate(it.created)) &&
-      Number.isSafeInteger(nid) && nid > 0 &&
+      Number.isSafeInteger(nid) && nid > 0 && nid <= 200000000 &&
       !seenIds.has(id) && !seenNids.has(nid);
 
     if (!valid) return false;
