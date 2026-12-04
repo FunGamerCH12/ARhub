@@ -81,6 +81,9 @@ ARhub/
 │   ├── routine.js     # Pengelolaan rutinitas
 │   └── theme.css      # Tampilan aplikasi
 ├── LICENSE            # Lisensi MIT
+├── THIRD_PARTY_NOTICES.md # Notifikasi lisensi komponen pihak ketiga
+├── CONTRIBUTING.md    # Panduan kontribusi
+├── SECURITY.md        # Kebijakan pelaporan keamanan
 └── README.md
 ```
 
@@ -107,6 +110,10 @@ Gunakan web server lokal untuk menyajikan folder aplikasi sesuai konfigurasi pro
 ## 🤝 Kontribusi
 
 Ide, laporan bug, dan saran pengembangan sangat terbuka. Silakan buat **Issue** untuk melaporkan masalah atau mengusulkan fitur.
+
+- Baca [CONTRIBUTING.md](CONTRIBUTING.md) sebelum mengirim perubahan.
+- Lihat [SECURITY.md](SECURITY.md) untuk pelaporan kerentanan secara bertanggung jawab.
+- Lihat [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) untuk informasi komponen dan lisensi pihak ketiga.
 
 ## 📄 Lisensi
 
