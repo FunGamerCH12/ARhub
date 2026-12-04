@@ -1,7 +1,7 @@
 /* Target 90 hari + 3 prioritas harian (Home) dan pilihan tema/bahasa (Pengaturan). */
 (() => {
 const $ = s => document.querySelector(s);
-const ls = (k, d) => window.OrbitDataCore ? window.OrbitDataCore.read("schoolhub." + k, d) : (() => { try { return JSON.parse(localStorage.getItem("schoolhub." + k)) ?? d } catch { return d } })();
+const ls = (k, d) => window.OrbitDataCore ? (window.OrbitDataCore.read("schoolhub." + k, d) ?? d) : (() => { try { return JSON.parse(localStorage.getItem("schoolhub." + k)) ?? d } catch { return d } })();
 const sv = (k, v) => {
   if (window.OrbitDataCore) {
     const ok = window.OrbitDataCore.write("schoolhub." + k, v);
