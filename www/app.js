@@ -24,9 +24,10 @@ const STORAGE = {
 };
 
 function readStorage(key, fallback) {
+  if (window.OrbitDataCore) return window.OrbitDataCore.read(key, fallback);
   try {
     const data = localStorage.getItem(key);
-    return data ? JSON.parse(data) : fallback;
+    return data === null ? fallback : JSON.parse(data);
   } catch (error) {
     console.warn("Gagal membaca:", key, error);
     return fallback;
@@ -34,8 +35,11 @@ function readStorage(key, fallback) {
 }
 
 function writeStorage(key, value) {
+  if (window.OrbitDataCore) return window.OrbitDataCore.write(key, value);
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    const raw = JSON.stringify(value);
+    if (typeof raw !== "string") return false;
+    localStorage.setItem(key, raw);
     return true;
   } catch (error) {
     console.warn("Gagal menyimpan:", key, error);
@@ -2408,16 +2412,79 @@ async function refreshSettingsStatus() {
   }
 }
 
-function collectBackup() {
-  const data = {};
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (key && key.startsWith("schoolhub.")) data[key] = localStorage.getItem(key);
+function canonicalBackupData(data) {
+  return JSON.stringify(Object.keys(data).sort().map(key => [key, data[key]]));
+}
+
+async function backupChecksum(data) {
+  if (!window.crypto || !window.crypto.subtle || typeof TextEncoder === "undefined") {
+    throw new Error("Perangkat tidak mendukung pemeriksaan integritas SHA-256.");
   }
+  const bytes = new TextEncoder().encode(canonicalBackupData(data));
+  const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function collectBackup() {
+  const data = window.OrbitDataCore
+    ? window.OrbitDataCore.snapshot()
+    : (() => {
+        const out = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith("schoolhub.")) out[key] = localStorage.getItem(key);
+        }
+        return out;
+      })();
+  const checksum = await backupChecksum(data);
   return {
-    text: JSON.stringify({ app: "orbit", version: 1, savedAt: new Date().toISOString(), data }),
+    text: JSON.stringify({
+      app: "orbit",
+      version: 2,
+      savedAt: new Date().toISOString(),
+      checksum: { algorithm: "SHA-256", value: checksum },
+      data
+    }),
     count: Object.keys(data).length
   };
+}
+
+async function downloadBackupFile() {
+  let backup;
+  try { backup = await collectBackup(); }
+  catch (error) {
+    showBackupMessage(error.message || "Gagal membuat file cadangan.");
+    return;
+  }
+  try {
+    const blob = new Blob([backup.text], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "orbit-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    link.style.display = "none";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showBackupMessage("File cadangan JSON dibuat (" + backup.count + " data). Simpan di lokasi yang aman.");
+  } catch (error) {
+    showBackupMessage("Unduhan file tidak didukung pada konteks ini. Gunakan Salin cadangan sebagai alternatif.");
+  }
+}
+
+async function importBackupFile(file) {
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) {
+    showBackupMessage("File cadangan terlalu besar. Batasnya 5 MB.");
+    return;
+  }
+  try {
+    document.getElementById("backup-text").value = await file.text();
+    await restoreBackup();
+  } catch (error) {
+    showBackupMessage("File tidak dapat dibaca. Data saat ini tetap aman.");
+  }
 }
 
 function showBackupMessage(text) {
@@ -2427,9 +2494,15 @@ function showBackupMessage(text) {
 }
 
 async function copyBackup() {
-  const { text, count } = collectBackup();
   const area = document.getElementById("backup-text");
-  area.value = text;
+  let text, count;
+  try {
+    ({ text, count } = await collectBackup());
+    area.value = text;
+  } catch (error) {
+    showBackupMessage(error.message || "Gagal membuat cadangan. Data tidak diubah.");
+    return;
+  }
 
   let copied = false;
   try {
@@ -2482,26 +2555,28 @@ function restoreStorageSnapshot(data) {
   const entries = validateBackupData(data);
   if (!entries) return false;
 
+  if (window.OrbitDataCore) {
+    const result = window.OrbitDataCore.restoreSnapshot(data);
+    if (!result.ok) console.error("Pemulihan Orbit gagal:", result.reason, result.error || "");
+    return result.ok;
+  }
+
+  // Fallback untuk build lama yang belum memuat Data Core.
   const previous = {};
   for (const key of Object.keys(localStorage)) {
     if (key.startsWith("schoolhub.")) previous[key] = localStorage.getItem(key);
   }
-
   try {
-    Object.keys(localStorage)
-      .filter(key => key.startsWith("schoolhub."))
-      .forEach(key => localStorage.removeItem(key));
+    Object.keys(localStorage).filter(key => key.startsWith("schoolhub.")).forEach(key => localStorage.removeItem(key));
     entries.forEach(([key, value]) => localStorage.setItem(key, value));
     return true;
   } catch (error) {
     console.error("Pemulihan gagal; mengembalikan data sebelumnya.", error);
     try {
-      Object.keys(localStorage)
-        .filter(key => key.startsWith("schoolhub."))
-        .forEach(key => localStorage.removeItem(key));
+      Object.keys(localStorage).filter(key => key.startsWith("schoolhub.")).forEach(key => localStorage.removeItem(key));
       Object.entries(previous).forEach(([key, value]) => localStorage.setItem(key, value));
     } catch (rollbackError) {
-      console.error("Pemulihan cadangan data sebelumnya juga gagal.", rollbackError);
+      console.error("Rollback gagal; pemulihan otomatis akan dicoba saat aplikasi dibuka kembali.", rollbackError);
     }
     return false;
   }
@@ -2519,14 +2594,28 @@ async function restoreBackup() {
     parsed = null;
   }
 
-  const entries = parsed && parsed.app === "orbit" &&
-    (parsed.version === undefined || parsed.version === 1)
+  const supportedVersion = parsed && (parsed.version === undefined || parsed.version === 1 || parsed.version === 2);
+  const entries = parsed && parsed.app === "orbit" && supportedVersion
     ? validateBackupData(parsed.data)
     : null;
 
   if (!entries) {
     showBackupMessage("Cadangan tidak valid, kosong, rusak, atau tidak didukung. Data saat ini tetap aman.");
     return;
+  }
+
+  if (parsed.version === 2) {
+    let actual;
+    try { actual = await backupChecksum(parsed.data); }
+    catch (error) {
+      showBackupMessage(error.message || "Tidak bisa memeriksa integritas cadangan.");
+      return;
+    }
+    if (!parsed.checksum || parsed.checksum.algorithm !== "SHA-256" ||
+        typeof parsed.checksum.value !== "string" || actual !== parsed.checksum.value) {
+      showBackupMessage("Pemeriksaan integritas gagal. Cadangan mungkin berubah atau rusak; data saat ini tetap aman.");
+      return;
+    }
   }
 
   const ok = await showDialog({
@@ -2595,6 +2684,13 @@ function initializeSettings() {
   document.getElementById("set-test").addEventListener("click", runNotificationTest);
   document.getElementById("backup-copy").addEventListener("click", copyBackup);
   document.getElementById("backup-restore").addEventListener("click", restoreBackup);
+  document.getElementById("backup-download").addEventListener("click", downloadBackupFile);
+  document.getElementById("backup-import-open").addEventListener("click", () => document.getElementById("backup-file").click());
+  document.getElementById("backup-file").addEventListener("change", event => {
+    const file = event.target.files && event.target.files[0];
+    importBackupFile(file);
+    event.target.value = "";
+  });
 
   // status diperbarui setelah kembali dari layar pengaturan Android
   document.addEventListener("visibilitychange", () => {

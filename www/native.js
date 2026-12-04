@@ -1,21 +1,22 @@
 (() => {
 const $ = s => document.querySelector(s);
-const ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const ls = (k, d) => window.OrbitDataCore && k.startsWith("schoolhub.")
+  ? (window.OrbitDataCore.read(k, d) ?? d)
+  : (() => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } })();
 const h = (t, a = {}, ...c) => { const e = document.createElement(t); Object.assign(e, a); e.append(...c); return e; };
 const NS = "http://www.w3.org/2000/svg";
 const icon = d => { const s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path"); s.setAttribute("viewBox", "0 0 24 24"); p.setAttribute("d", d); s.append(p); return s; };
 const buzz = ms => navigator.vibrate && navigator.vibrate(ms);
 const snap = () => {
-  const d = {};
   try {
-    for (const k of Object.keys(localStorage)) {
-      if (k.startsWith("schoolhub.")) d[k] = localStorage.getItem(k);
-    }
+    if (window.OrbitDataCore) return window.OrbitDataCore.snapshot();
+    const d = {};
+    for (const k of Object.keys(localStorage)) if (k.startsWith("schoolhub.")) d[k] = localStorage.getItem(k);
+    return d;
   } catch (error) {
     console.warn("Gagal membuat snapshot Orbit:", error);
-    d.__snapshotError = true;
+    return { __snapshotError: true };
   }
-  return d;
 };
 const today = () => new Date().toLocaleDateString("sv-SE");
 const go = id => { const b = $(`[data-go=${id}]`) || $(`[data-page=${id}]`) || $(`[data-tab=${id}]`); b && b.click(); };
@@ -39,7 +40,12 @@ window.confirmDelete = () => {
     const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(k => before[k] !== after[k]);
     if (!keys.length) return;
     showToast(L("Dihapus", "Deleted"), () => {
-      keys.forEach(k => before[k] == null ? localStorage.removeItem(k) : localStorage.setItem(k, before[k]));
+      keys.forEach(k => {
+        if (window.OrbitDataCore) {
+          if (before[k] == null) window.OrbitDataCore.remove(k);
+          else { try { window.OrbitDataCore.write(k, JSON.parse(before[k])); } catch {} }
+        } else before[k] == null ? localStorage.removeItem(k) : localStorage.setItem(k, before[k]);
+      });
       if (keys.some(k => /routine/i.test(k))) return location.reload();
       RENDER.forEach(n => { try { window[n] && window[n](); } catch {} });
     });
@@ -47,9 +53,9 @@ window.confirmDelete = () => {
   return Promise.resolve(true);
 };
 
-/* 8. cari tugas, catatan, transaksi */
+/* 8. pencarian terpadu untuk data pribadi Orbit */
 function openSearch() {
-  const input = h("input", { type: "search", placeholder: L("Cari tugas, catatan, transaksi", "Search tasks, notes, money") });
+  const input = h("input", { type: "search", placeholder: L("Cari di Orbit: tugas, catatan, uang, rutinitas...", "Search Orbit: tasks, notes, money, routines...") });
   const list = h("div", { className: "nv-res" });
   const close = () => ov.remove();
   const ov = h("div", { className: "nv-search" }, h("div", { className: "nv-sheet" }, h("div", { className: "nv-bar" }, input, h("button", { textContent: L("Tutup", "Close"), onclick: close })), list));
@@ -57,10 +63,24 @@ function openSearch() {
   input.addEventListener("input", () => {
     const q = input.value.trim().toLowerCase(); list.replaceChildren(); if (!q) return;
     const hit = (...v) => v.some(s => String(s ?? "").toLowerCase().includes(q));
+    const records = key => { const value = ls(key, []); return Array.isArray(value) ? value : []; };
     const rows = [
-      ...ls("schoolhub.tasks", []).filter(t => hit(t.title, t.subject)).map(t => ["tasks", L("Tugas", "Task"), t.title, t.subject]),
-      ...ls("schoolhub.notes", []).filter(n => hit(n.title, n.content, n.body, n.text)).map(n => ["notes", L("Catatan", "Note"), n.title || L("Tanpa judul", "Untitled"), String(n.content || n.body || n.text || "").slice(0, 60)]),
-      ...ls("schoolhub.transactions", []).filter(x => hit(x.note, x.title, x.category, x.amount)).map(x => ["finance", L("Uang", "Money"), x.note || x.title || x.category, "Rp " + Number(x.amount).toLocaleString("id-ID")])
+      ...records("schoolhub.tasks").filter(t => hit(t.title, t.subject)).map(t => ["tasks", L("Tugas", "Task"), t.title, t.subject]),
+      ...records("schoolhub.notes").filter(n => hit(n.title, n.content, n.body, n.text)).map(n => ["notes", L("Catatan", "Note"), n.title || L("Tanpa judul", "Untitled"), String(n.content || n.body || n.text || "").slice(0, 60)]),
+      ...records("schoolhub.transactions").filter(x => hit(x.note, x.title, x.category, x.amount)).map(x => ["finance", L("Uang", "Money"), x.note || x.title || x.category || "Transaksi", "Rp " + Number(x.amount).toLocaleString("id-ID")]),
+      ...records("schoolhub.routines").filter(x => hit(x.name, x.cat, x.time)).map(x => ["routine", L("Rutinitas", "Routine"), x.name || L("Rutinitas", "Routine"), [x.time, x.cat].filter(Boolean).join(" · ")]),
+      ...(() => {
+        const goal = ls("schoolhub.goal", null);
+        return goal && typeof goal === "object" && hit(goal.title, goal.id)
+          ? [["home", L("Target", "Goal"), goal.title, goal.id || L("Target 90 hari", "90-day goal")]]
+          : [];
+      })(),
+      ...(() => {
+        const top3 = ls("schoolhub.top3", {});
+        return top3 && typeof top3 === "object" && Array.isArray(top3.items)
+          ? top3.items.filter(x => hit(x.t)).map(x => ["home", L("Prioritas", "Priority"), x.t, top3.d || ""])
+          : [];
+      })()
     ].slice(0, 30);
     list.append(...(rows.length ? rows.map(([pg, kind, t, sub]) => h("button", { onclick: () => { close(); go(pg); } }, h("small", { textContent: kind }), h("span", { textContent: t }), h("small", { textContent: sub || "" }))) : [h("p", { className: "nv-note", textContent: L("Tidak ada hasil.", "No results.") })]));
   });

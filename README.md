@@ -32,6 +32,7 @@ Dengan antarmuka minimalis dan pengalaman mobile-first, Orbit membantu aktivitas
 | ✅ **Task Manager** | Buat, atur, dan pantau daftar tugas. |
 | ⏱️ **Focus Timer** | Sesi fokus bergaya Pomodoro untuk membantu mengelola waktu. |
 | 📝 **Notes** | Simpan ide, catatan, dan informasi penting. |
+| 🔎 **Pencarian Terpadu** | Temukan tugas, catatan, transaksi, rutinitas, target, dan prioritas dari satu tempat. |
 | 🔁 **Routine Tracker** | Bangun rutinitas dan pantau konsistensi. |
 | 💰 **Finance Tracker** | Catat pemasukan, pengeluaran, dan anggaran. |
 | 🎯 **90-Day Goals** | Susun target jangka menengah dan pantau perkembangannya. |
@@ -56,6 +57,16 @@ Dukungan Android mencakup:
 - Pengingat sesi fokus.
 - Haptic feedback pada perangkat yang mendukung.
 - Proses build APK melalui GitHub Actions.
+
+## 🧠 Data & Privasi
+
+- Data utama disimpan secara lokal pada perangkat.
+- Modul utama mulai menggunakan Orbit Data Core sebagai kontrak penyimpanan bersama.
+- Backup manual versi 2 memiliki checksum SHA-256 untuk mendeteksi perubahan atau kerusakan yang tidak disengaja; checksum bukan enkripsi atau tanda tangan keamanan.
+- Backup versi 1 tetap didukung agar data lama dapat dipulihkan.
+- Backup manual dapat disalin atau diekspor sebagai file JSON, lalu diimpor kembali.
+- Backup manual saat ini masih berupa JSON biasa. Simpan di tempat aman dan jangan mengirimkannya ke layanan lain jika tidak ingin isi datanya diketahui.
+- Penyimpanan fisik saat ini masih memakai `localStorage` untuk kompatibilitas dengan aplikasi yang sudah ada. Migrasi ke IndexedDB/SQLite dan backup Google Drive terenkripsi belum termasuk dalam perubahan ini.
 
 ## 🧰 Teknologi
 

@@ -2,12 +2,15 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
+const { webcrypto } = require("node:crypto");
+const { TextEncoder } = require("node:util");
 
 const appSource = fs.readFileSync("www/app.js", "utf8");
 const routineSource = fs.readFileSync("www/routine.js", "utf8");
 
 function extractFunction(source, name) {
-  const start = source.indexOf(`function ${name}(`);
+  let start = source.indexOf(`async function ${name}(`);
+  if (start < 0) start = source.indexOf(`function ${name}(`);
   assert.notEqual(start, -1, `Function ${name} must exist`);
   const open = source.indexOf("{", start);
   let depth = 0;
@@ -101,4 +104,27 @@ test("data rutinitas berbahaya atau cacat tidak lolos validasi", () => {
     }
   ).rtItems;
   assert.deepEqual(Array.from(rtItems(), item => item.id), ["r-valid"]);
+});
+
+const backupIntegrity = loadFunctions([
+  extractFunction(appSource, "canonicalBackupData"),
+  extractFunction(appSource, "backupChecksum")
+], { window: { crypto: webcrypto }, TextEncoder });
+
+test("backup SHA-256 checksum is stable and detects changed data", async () => {
+  const first = await backupIntegrity.backupChecksum({
+    "schoolhub.tasks": "[]",
+    "schoolhub.notes": "[]"
+  });
+  const reordered = await backupIntegrity.backupChecksum({
+    "schoolhub.notes": "[]",
+    "schoolhub.tasks": "[]"
+  });
+  const changed = await backupIntegrity.backupChecksum({
+    "schoolhub.tasks": '[{"id":"changed"}]',
+    "schoolhub.notes": "[]"
+  });
+  assert.match(first, /^[a-f0-9]{64}$/);
+  assert.equal(first, reordered);
+  assert.notEqual(first, changed);
 });

@@ -34,6 +34,13 @@ Format mengikuti prinsip Keep a Changelog dan menggunakan Semantic Versioning.
 
 ## Unreleased
 
+### Added
+- Orbit Data Core v1 sebagai pintu penyimpanan bersama untuk modul utama, dengan format dan schema version eksplisit.
+- Jurnal pemulihan sebelum restore, rollback saat penulisan gagal, dan pemulihan jurnal saat aplikasi dibuka kembali.
+- Backup manual format v2 dengan checksum SHA-256, impor/ekspor file JSON, dan kompatibilitas pemulihan format v1.
+- Pencarian terpadu diperluas untuk tugas, catatan, transaksi, rutinitas, target 90 hari, dan prioritas harian.
+- CI khusus branch untuk pemeriksaan sintaks, tes regresi, dan audit dependensi produksi.
+
 ### Fixed
 - Validasi tanggal kini menolak tanggal kalender yang tidak mungkin.
 - Pemulihan cadangan menolak data kosong/rusak, membatasi ukuran dan jumlah entri, serta mencoba mengembalikan data sebelumnya jika proses gagal.

@@ -46,6 +46,7 @@ jobs:
       - name: Pemeriksaan sintaks dan regresi
         run: |
           set -euo pipefail
+          node --check www/data-core.js
           node --check www/app.js
           node --check www/routine.js
           node --check www/native.js
