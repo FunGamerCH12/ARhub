@@ -1,21 +1,20 @@
 (() => {
 const $ = s => document.querySelector(s);
-const ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const ls = (k, d) => window.OrbitDataCore ? window.OrbitDataCore.read(k, d) : (() => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } })();
 const h = (t, a = {}, ...c) => { const e = document.createElement(t); Object.assign(e, a); e.append(...c); return e; };
 const NS = "http://www.w3.org/2000/svg";
 const icon = d => { const s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path"); s.setAttribute("viewBox", "0 0 24 24"); p.setAttribute("d", d); s.append(p); return s; };
 const buzz = ms => navigator.vibrate && navigator.vibrate(ms);
 const snap = () => {
-  const d = {};
   try {
-    for (const k of Object.keys(localStorage)) {
-      if (k.startsWith("schoolhub.")) d[k] = localStorage.getItem(k);
-    }
+    if (window.OrbitDataCore) return window.OrbitDataCore.snapshot();
+    const d = {};
+    for (const k of Object.keys(localStorage)) if (k.startsWith("schoolhub.")) d[k] = localStorage.getItem(k);
+    return d;
   } catch (error) {
     console.warn("Gagal membuat snapshot Orbit:", error);
-    d.__snapshotError = true;
+    return { __snapshotError: true };
   }
-  return d;
 };
 const today = () => new Date().toLocaleDateString("sv-SE");
 const go = id => { const b = $(`[data-go=${id}]`) || $(`[data-page=${id}]`) || $(`[data-tab=${id}]`); b && b.click(); };
@@ -39,7 +38,12 @@ window.confirmDelete = () => {
     const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(k => before[k] !== after[k]);
     if (!keys.length) return;
     showToast(L("Dihapus", "Deleted"), () => {
-      keys.forEach(k => before[k] == null ? localStorage.removeItem(k) : localStorage.setItem(k, before[k]));
+      keys.forEach(k => {
+        if (window.OrbitDataCore) {
+          if (before[k] == null) window.OrbitDataCore.remove(k);
+          else { try { window.OrbitDataCore.write(k, JSON.parse(before[k])); } catch {} }
+        } else before[k] == null ? localStorage.removeItem(k) : localStorage.setItem(k, before[k]);
+      });
       if (keys.some(k => /routine/i.test(k))) return location.reload();
       RENDER.forEach(n => { try { window[n] && window[n](); } catch {} });
     });
