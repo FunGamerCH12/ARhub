@@ -4,7 +4,7 @@ Orbit includes or relies on third-party software. These components remain the pr
 
 ## Direct npm dependencies
 
-The following packages are declared in `package.json`. The version ranges currently use `^7.0.0`; the exact installed versions can vary until a lockfile is committed.
+The following packages are declared in `package.json`. The version ranges currently use `^7.0.0`; the committed `package-lock.json` records the exact dependency resolution used by `npm ci`.
 
 | Package | Declared range | Role | License | Upstream |
 | --- | --- | --- | --- | --- |
@@ -20,7 +20,7 @@ The upstream projects publish their license texts in their repositories and pack
 
 - The web interface currently uses system font fallbacks and inline SVG markup; no separately bundled font or icon package was identified in the repository files reviewed.
 - Android platform tooling (including the Android SDK, Gradle and platform libraries) may be installed or resolved during a local or CI build. Those tools and libraries are governed by their own terms.
-- npm and Gradle may resolve transitive dependencies beyond the direct packages listed above. This repository currently does not include a committed npm lockfile, so this document is not a complete, version-by-version inventory of the resolved dependency tree.
+- npm and Gradle may resolve transitive dependencies beyond the direct packages listed above. The npm lockfile is committed, but this document is not a complete, version-by-version inventory of every resolved transitive dependency.
 
 ## Keeping this notice accurate
 
