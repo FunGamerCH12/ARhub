@@ -133,7 +133,7 @@ function rtItems() {
     const valid =
       /^[A-Za-z0-9_-]{1,80}$/.test(id) &&
       name.length > 0 && name.length <= 80 &&
-      /^(?:[01]\\d|2[0-3]):[0-5]\\d$/.test(time) &&
+      /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time) &&
       Array.isArray(it.days) && it.days.length > 0 &&
       it.days.every(day => Number.isInteger(day) && day >= 0 && day <= 6) &&
       RT_CAT_ORDER.includes(it.cat) &&
