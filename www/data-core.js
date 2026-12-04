@@ -33,6 +33,7 @@
 
   function create(storage) {
     if (!storage) throw new Error("Orbit Data Core membutuhkan storage adapter.");
+    let ready = true;
 
     function listKeys() {
       const keys = [];
@@ -44,6 +45,7 @@
     }
 
     function snapshot() {
+      if (!ready) throw new Error("Orbit Data Core menahan akses karena pemulihan belum selesai.");
       const data = Object.create(null);
       for (const key of listKeys()) data[key] = storage.getItem(key);
       return data;
@@ -77,38 +79,44 @@
       let journal;
       try {
         const raw = storage.getItem(JOURNAL_KEY);
-        if (!raw) return true;
+        if (!raw) { ready = true; return true; }
         journal = JSON.parse(raw);
       } catch (error) {
-        console.error("Jurnal pemulihan Orbit tidak dapat dibaca; tidak ada data yang diubah.", error);
+        ready = false;
+        console.error("Jurnal pemulihan Orbit tidak dapat dibaca; akses data ditahan.", error);
         return false;
       }
 
       if (!journal || journal.version !== FORMAT_VERSION || !["apply", "done"].includes(journal.state)) {
-        console.error("Jurnal pemulihan Orbit tidak dikenali; tidak ada data yang diubah.");
+        ready = false;
+        console.error("Jurnal pemulihan Orbit tidak dikenali; akses data ditahan.");
         return false;
       }
       if (journal.state === "done") {
-        try { storage.removeItem(JOURNAL_KEY); return true; }
-        catch (error) { return false; }
+        try { storage.removeItem(JOURNAL_KEY); ready = true; return true; }
+        catch (error) { ready = false; return false; }
       }
 
       const previous = validate(journal.before, true);
       if (!previous) {
-        console.error("Snapshot pemulihan Orbit tidak valid; jurnal dipertahankan.");
+        ready = false;
+        console.error("Snapshot pemulihan Orbit tidak valid; akses data ditahan.");
         return false;
       }
       try {
         replace(previous);
         storage.removeItem(JOURNAL_KEY);
+        ready = true;
         return true;
       } catch (error) {
+        ready = false;
         console.error("Pemulihan otomatis Orbit belum berhasil; jurnal dipertahankan.", error);
         return false;
       }
     }
 
     function restoreSnapshot(data) {
+      if (!ready) return { ok: false, reason: "recovery-required" };
       const entries = validate(data);
       if (!entries) return { ok: false, reason: "invalid" };
 
@@ -148,7 +156,7 @@
     }
 
     function read(key, fallback) {
-      if (typeof key !== "string" || !key.startsWith(PREFIX)) return fallback;
+      if (!ready || typeof key !== "string" || !key.startsWith(PREFIX)) return fallback;
       try {
         const raw = storage.getItem(key);
         return raw === null ? fallback : JSON.parse(raw);
@@ -159,7 +167,7 @@
     }
 
     function write(key, value) {
-      if (typeof key !== "string" || !/^schoolhub\.[a-zA-Z0-9._-]{1,100}$/.test(key)) return false;
+      if (!ready || typeof key !== "string" || !/^schoolhub\.[a-zA-Z0-9._-]{1,100}$/.test(key)) return false;
       let raw;
       try {
         raw = JSON.stringify(value);
@@ -174,7 +182,7 @@
     }
 
     function remove(key) {
-      if (typeof key !== "string" || !/^schoolhub\.[a-zA-Z0-9._-]{1,100}$/.test(key)) return false;
+      if (!ready || typeof key !== "string" || !/^schoolhub\.[a-zA-Z0-9._-]{1,100}$/.test(key)) return false;
       try { storage.removeItem(key); return true; }
       catch (error) {
         console.warn("Orbit Data Core gagal menghapus:", key, error);
@@ -182,7 +190,10 @@
       }
     }
 
+    function isReady() { return ready; }
+
     function metadata() {
+      if (!ready) return { formatVersion: FORMAT_VERSION, schemaVersion: SCHEMA_VERSION, unavailable: true };
       try {
         const current = JSON.parse(storage.getItem(META_KEY) || "null");
         if (current && current.formatVersion === FORMAT_VERSION && current.schemaVersion === SCHEMA_VERSION) return current;
@@ -210,7 +221,8 @@
       validate,
       restoreSnapshot,
       recoverPendingRestore,
-      metadata
+      metadata,
+      isReady
     });
   }
 
