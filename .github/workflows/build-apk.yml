@@ -49,20 +49,26 @@ jobs:
           npx --yes esbuild@0.25.10 www/routine.js --minify --outfile=www/routine.js --allow-overwrite
           npx --yes esbuild@0.25.10 www/style.css --minify --outfile=www/style.css --allow-overwrite
 
-      - name: Siapkan kunci tanda tangan
-        id: key
+      - name: Validasi dan siapkan kunci tanda tangan
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "${{ secrets.KEYSTORE_PASSWORD }}" ] && [ -n "${{ secrets.KEY_ALIAS }}" ] && [ -n "${{ secrets.KEY_PASSWORD }}" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
-            echo "signed=true" >> "$GITHUB_OUTPUT"
-            echo "Kunci ditemukan: APK akan ditandatangani."
-          else
-            echo "signed=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Secrets kunci belum diisi. Build debug dibuat."
-          fi
+          set -euo pipefail
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::GitHub Secret $name belum diatur. Build dihentikan agar APK debug/tidak konsisten tidak dipublikasikan."
+              exit 1
+            fi
+          done
+          KEYSTORE_PATH="$RUNNER_TEMP/orbit-release.keystore"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          echo "KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "Keystore valid; APK wajib dibuat sebagai release bertanda tangan."
 
       - name: Buat project Android
         run: npx cap add android
@@ -77,27 +83,21 @@ jobs:
       - name: Sync web ke Android
         run: npx cap sync android
 
-      - name: Build APK
+      - name: Build APK release bertanda tangan
         working-directory: android
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          set -euo pipefail
           chmod +x gradlew
-          if [ "${{ steps.key.outputs.signed }}" = "true" ]; then
-            ./gradlew assembleRelease
-          else
-            ./gradlew assembleDebug
-          fi
+          ./gradlew --no-daemon assembleRelease
 
       - name: Siapkan APK untuk unduhan langsung
         run: |
-          if [ "${{ steps.key.outputs.signed }}" = "true" ]; then
-            SRC=android/app/build/outputs/apk/release/app-release.apk
-          else
-            SRC=android/app/build/outputs/apk/debug/app-debug.apk
-          fi
+          SRC=android/app/build/outputs/apk/release/app-release.apk
+          test -s "$SRC"
           cp "$SRC" "$RUNNER_TEMP/Orbit.apk"
           cp "$SRC" "$RUNNER_TEMP/Orbit-v${VERSION_NAME}-build${GITHUB_RUN_NUMBER}.apk"
 
