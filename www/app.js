@@ -2449,6 +2449,44 @@ async function collectBackup() {
   };
 }
 
+async function downloadBackupFile() {
+  let backup;
+  try { backup = await collectBackup(); }
+  catch (error) {
+    showBackupMessage(error.message || "Gagal membuat file cadangan.");
+    return;
+  }
+  try {
+    const blob = new Blob([backup.text], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "orbit-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    link.style.display = "none";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showBackupMessage("File cadangan JSON dibuat (" + backup.count + " data). Simpan di lokasi yang aman.");
+  } catch (error) {
+    showBackupMessage("Unduhan file tidak didukung pada konteks ini. Gunakan Salin cadangan sebagai alternatif.");
+  }
+}
+
+async function importBackupFile(file) {
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) {
+    showBackupMessage("File cadangan terlalu besar. Batasnya 5 MB.");
+    return;
+  }
+  try {
+    document.getElementById("backup-text").value = await file.text();
+    await restoreBackup();
+  } catch (error) {
+    showBackupMessage("File tidak dapat dibaca. Data saat ini tetap aman.");
+  }
+}
+
 function showBackupMessage(text) {
   const el = document.getElementById("backup-msg");
   el.textContent = text;
@@ -2646,6 +2684,13 @@ function initializeSettings() {
   document.getElementById("set-test").addEventListener("click", runNotificationTest);
   document.getElementById("backup-copy").addEventListener("click", copyBackup);
   document.getElementById("backup-restore").addEventListener("click", restoreBackup);
+  document.getElementById("backup-download").addEventListener("click", downloadBackupFile);
+  document.getElementById("backup-import-open").addEventListener("click", () => document.getElementById("backup-file").click());
+  document.getElementById("backup-file").addEventListener("change", event => {
+    const file = event.target.files && event.target.files[0];
+    importBackupFile(file);
+    event.target.value = "";
+  });
 
   // status diperbarui setelah kembali dari layar pengaturan Android
   document.addEventListener("visibilitychange", () => {
