@@ -6,7 +6,16 @@
 (function (root, factory) {
   const exported = factory();
   if (typeof module === "object" && module.exports) module.exports = exported;
-  if (root) root.OrbitDataCore = exported.create(root.localStorage);
+  try {
+    if (root && root.localStorage) {
+      const core = exported.create(root.localStorage);
+      core.recoverPendingRestore();
+      core.metadata();
+      root.OrbitDataCore = core;
+    }
+  } catch (error) {
+    console.error("Orbit Data Core tidak dapat diinisialisasi.", error);
+  }
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
