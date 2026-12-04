@@ -43,6 +43,18 @@ jobs:
       - name: Install dependency
         run: npm ci
 
+      - name: Pemeriksaan sintaks dan regresi
+        run: |
+          set -euo pipefail
+          node --check www/app.js
+          node --check www/routine.js
+          node --check www/native.js
+          node --check www/daily.js
+          node --check www/i18n.js
+          node --check scripts/patch-android.js
+          npm test
+          npm audit --omit=dev --audit-level=high
+
       - name: Perkecil file web (minify)
         run: |
           npx --yes esbuild@0.25.10 www/app.js --minify --outfile=www/app.js --allow-overwrite
