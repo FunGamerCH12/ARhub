@@ -1,0 +1,135 @@
+# Orbit 1.0 Roadmap
+
+This roadmap is the implementation record, not a promise that every planned capability already exists.
+
+## Product constraints
+
+- Target cash budget for the current 1.0 foundation: Rp0.
+- Local-first: primary user data remains on the device.
+- No mandatory Orbit account, hosted backend, or paid AI API.
+- Google Drive is an optional user-owned backup destination, not the primary database.
+- AI is optional, activated only when needed, and limited to information stored in Orbit.
+- AI conclusions must be grounded in retrieved Orbit records. Missing evidence must produce an explicit uncertainty response.
+- Stable releases only. A feature is not complete because its UI renders; it must pass data and regression tests.
+
+## Current implementation status
+
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 0 | Repository audit and product/architecture decisions | Static audit completed; not a formal security audit or full device test |
+| 1 | Data Core foundation | Implemented: version metadata, shared adapter, restore journal, fail-closed recovery |
+| 2 | Local backup and portability | Implemented: JSON v2, SHA-256 integrity check, v1 import compatibility, file import/export |
+| 3 | Google Drive backup | Not implemented; OAuth client and Android authorization flow must be configured |
+| 4 | Unified Memory | Partial: cross-feature search covers tasks, notes, transactions, routines, goals, and priorities |
+| 5 | Context and Evidence Engine | Not implemented |
+| 6 | Adaptive Local AI | Not implemented; runtime and optional model packages require device testing |
+| 7 | Personal Companion | Not implemented |
+| 8 | Integration and stabilization | In progress; Android manual tests are still required |
+
+## Phase 1 — Data Core foundation
+
+Implemented in the current code:
+
+- A small synchronous storage contract used by primary application modules.
+- Stable `schoolhub.*` key namespace.
+- Internal format and schema version metadata.
+- JSON validation and size limits.
+- Restore journal with rollback and startup recovery.
+- Fail-closed behavior if recovery cannot complete.
+- Regression tests for invalid data, interrupted restore, rollback, clean-install restore, and journal cleanup failure.
+
+Important boundary: the physical adapter still uses localStorage to preserve compatibility with existing installations. This is not yet a move to IndexedDB or SQLite, and ordinary writes across multiple keys are not a general transaction.
+
+## Phase 2 — Local backup and portability
+
+Implemented:
+
+- Manual backup export in JSON format.
+- SHA-256 checksum to detect accidental corruption or changes.
+- File download and file import controls.
+- Legacy version 1 backup import.
+
+Not implemented:
+
+- Encryption at rest or passphrase-encrypted export.
+- Automatic recovery across app uninstall/device loss.
+- A fully portable canonical record model.
+
+A plaintext backup must be kept private. Checksum is not encryption.
+
+## Phase 3 — Google Drive
+
+Planned behavior:
+
+- User explicitly connects their own Google account.
+- Backup is optional and user-controlled.
+- Encrypt data before upload.
+- Keep local data as the source of truth.
+- Version backups and provide integrity checks.
+- Support disconnect, disable, and manual restore.
+- Never silently synchronize user data.
+
+Implementation prerequisites:
+
+- Decide the supported OAuth client setup for Android and web.
+- Configure a Google Cloud project and OAuth consent/client details.
+- Select minimal Drive scope and verify current quota/policy requirements.
+- Finalize key recovery and retention policy before enabling encrypted cloud backup.
+
+## Phase 4 — Unified Memory
+
+Current cross-feature search is only the first step. A real unified memory layer still needs:
+
+- A documented canonical record contract.
+- Stable record IDs and typed records.
+- Relationships between notes, tasks, projects, routines, goals, and finance records.
+- Source metadata and timestamps.
+- User-controlled correction, deletion, and retention.
+- Import/export that does not depend on the physical database engine.
+
+## Phase 5 — Context and Evidence Engine
+
+Planned behavior:
+
+- Retrieve relevant records before generating an answer.
+- Attach source record IDs to conclusions.
+- Distinguish recorded facts, user-confirmed facts, and AI inferences.
+- Represent uncertainty and conflicting information.
+- Refuse to invent personal facts when Orbit has insufficient data.
+
+## Phase 6 — Adaptive Local AI
+
+Planned constraints:
+
+- AI models are optional and installed separately from the base APK.
+- The base app remains useful without a model.
+- Simple commands and exact calculations use deterministic code.
+- Local models activate only when a request needs language understanding or contextual synthesis.
+- The user can disable AI or choose a model compatible with their device.
+- No general-purpose chatbot, image generation, or unrelated web answers in Orbit's personal-data assistant.
+- No personal conclusion without retrieved evidence.
+
+Before implementation, test memory use, storage size, battery impact, latency, supported Android ABIs, model licenses, and device capability tiers.
+
+## Phase 7 — Personal Companion
+
+This phase depends on the previous memory and evidence systems. It should adapt to user communication preferences without pretending to feel, manipulating users, or encouraging dependence. The user must be able to inspect and correct what Orbit believes it knows.
+
+## Phase 8 — Integration and release gates
+
+A stable release must pass:
+
+1. Existing user data remains visible after an in-place update.
+2. Legacy backup can be imported.
+3. A new backup can be exported and imported on a clean installation.
+4. Corrupt or tampered backup is rejected before mutation.
+5. Failed restore does not destroy the previous data.
+6. Interrupted restore recovers safely or blocks access.
+7. Low-storage behavior is safe and clearly reported.
+8. Android offline use works.
+9. Native notifications and app lifecycle behavior are tested on-device.
+10. Release APK is signed and its build/test results are recorded.
+
+## Explicitly not complete yet
+
+Do not market or document Orbit as having Google Drive synchronization, encrypted backup, a complete second-brain relationship graph, evidence-grounded AI, adaptive local inference, or a personal companion until those systems are implemented and tested.
