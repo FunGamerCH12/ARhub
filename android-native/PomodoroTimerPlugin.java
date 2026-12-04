@@ -22,6 +22,34 @@ import org.json.JSONObject;
 @CapacitorPlugin(name = "PomodoroTimer")
 public class PomodoroTimerPlugin extends Plugin {
 
+    static PomodoroTimerPlugin instance;
+
+    @Override
+    public void load() {
+        instance = this;
+    }
+
+    /** Dipanggil receiver setelah tombol notifikasi ditekan; JS mengambil perintahnya lewat takeCommand. */
+    static void emit() {
+        if (instance != null) instance.notifyListeners("timerCommand", new JSObject());
+    }
+
+    /** takeCommand() : ambil perintah terakhir dari tombol notifikasi, lalu hapus. */
+    @PluginMethod
+    public void takeCommand(PluginCall call) {
+        android.content.SharedPreferences p = PomodoroNotifier.prefs(getContext());
+        String raw = p.getString(PomodoroNotifier.KEY_CMD, null);
+        JSObject result = new JSObject();
+        if (raw != null) {
+            try {
+                result = JSObject.fromJSONObject(new JSONObject(raw));
+            } catch (Exception ignored) {
+            }
+            p.edit().remove(PomodoroNotifier.KEY_CMD).apply();
+        }
+        call.resolve(result);
+    }
+
     private PendingIntent alarmIntent(Context c, int index, int flags) {
         Intent intent = new Intent(c, PomodoroReceiver.class);
         intent.setAction(PomodoroNotifier.ACTION_PHASE_END);
@@ -62,6 +90,7 @@ public class PomodoroTimerPlugin extends Plugin {
             }
 
             cancelAlarms(c);
+            PomodoroNotifier.prefs(c).edit().remove(PomodoroNotifier.KEY_PAUSED).apply();
 
             JSONArray plan = new JSONArray();
             for (int i = 0; i < phases.length(); i++) {
@@ -103,10 +132,19 @@ public class PomodoroTimerPlugin extends Plugin {
     @PluginMethod
     public void showPaused(PluginCall call) {
         Context c = getContext();
-        cancelAlarms(c);
-        PomodoroNotifier.prefs(c).edit().remove(PomodoroNotifier.KEY_PLAN).apply();
         String label = call.getString("label", "Fokus");
         Long remaining = call.getLong("remainingMs", 0L);
+        try {
+            String raw = PomodoroNotifier.prefs(c).getString(PomodoroNotifier.KEY_PLAN, null);
+            if (raw != null) {
+                JSONArray plan = new JSONArray(raw);
+                int a = PomodoroNotifier.activeIndex(plan, System.currentTimeMillis());
+                if (a >= 0) PomodoroNotifier.savePaused(c, plan, a, remaining == null ? 0 : remaining);
+            }
+        } catch (Exception ignored) {
+        }
+        cancelAlarms(c);
+        PomodoroNotifier.prefs(c).edit().remove(PomodoroNotifier.KEY_PLAN).apply();
         PomodoroNotifier.showPaused(c, label, remaining == null ? 0 : remaining);
         call.resolve();
     }
@@ -115,7 +153,7 @@ public class PomodoroTimerPlugin extends Plugin {
     public void cancel(PluginCall call) {
         Context c = getContext();
         cancelAlarms(c);
-        PomodoroNotifier.prefs(c).edit().remove(PomodoroNotifier.KEY_PLAN).apply();
+        PomodoroNotifier.prefs(c).edit().remove(PomodoroNotifier.KEY_PLAN).remove(PomodoroNotifier.KEY_PAUSED).apply();
         PomodoroNotifier.cancelTimerNotification(c);
         call.resolve();
     }

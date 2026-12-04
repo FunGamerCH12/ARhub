@@ -1,5 +1,6 @@
 package com.schoolhub.app;
 
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -26,6 +27,9 @@ final class PomodoroNotifier {
     static final String PREFS = "pomodoro_native";
     static final String KEY_PLAN = "plan";
     static final String ACTION_PHASE_END = "com.schoolhub.app.PHASE_END";
+    static final String ACTION_CMD = "com.schoolhub.app.TIMER_CMD";
+    static final String KEY_PAUSED = "paused";
+    static final String KEY_CMD = "cmd";
 
     private PomodoroNotifier() {}
 
@@ -104,6 +108,8 @@ final class PomodoroNotifier {
                 .setWhen(endsAt)
                 .setUsesChronometer(true)
                 .setCategory(Notification.CATEGORY_PROGRESS);
+        b.addAction(0, "Jeda", cmdIntent(c, "pause"));
+        b.addAction(0, "Stop", cmdIntent(c, "stop"));
         if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(true);
         if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_LOW);
         requestPromoted(b);
@@ -129,6 +135,8 @@ final class PomodoroNotifier {
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setShowWhen(false);
+        b.addAction(0, "Lanjut", cmdIntent(c, "resume"));
+        b.addAction(0, "Stop", cmdIntent(c, "stop"));
         if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_LOW);
 
         try {
@@ -153,6 +161,59 @@ final class PomodoroNotifier {
         try {
             manager(c).notify(ID_ALERT, b.build());
         } catch (SecurityException ignored) {
+        }
+    }
+
+    /** Tombol di notifikasi (Jeda, Lanjut, Stop) mengirim perintah ke PomodoroReceiver. */
+    private static PendingIntent cmdIntent(Context c, String cmd) {
+        Intent intent = new Intent(c, PomodoroReceiver.class);
+        intent.setAction(ACTION_CMD);
+        intent.putExtra("cmd", cmd);
+        int code = "pause".equals(cmd) ? 4001 : "resume".equals(cmd) ? 4002 : 4003;
+        return PendingIntent.getBroadcast(c, code, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static PendingIntent alarmIntent(Context c, int index, int flags) {
+        Intent intent = new Intent(c, PomodoroReceiver.class);
+        intent.setAction(ACTION_PHASE_END);
+        intent.putExtra("index", index);
+        return PendingIntent.getBroadcast(c, 3000 + index, intent, flags | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static void cancelAlarms(Context c) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        for (int i = 0; i < 24; i++) {
+            PendingIntent pi = alarmIntent(c, i, PendingIntent.FLAG_NO_CREATE);
+            if (pi != null) {
+                am.cancel(pi);
+                pi.cancel();
+            }
+        }
+    }
+
+    static void scheduleAlarms(Context c, JSONArray plan) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < plan.length(); i++) {
+            long at = plan.optJSONObject(i).optLong("endsAt", 0);
+            if (at <= now) continue;
+            PendingIntent pi = alarmIntent(c, i, PendingIntent.FLAG_UPDATE_CURRENT);
+            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        }
+    }
+
+    /** Simpan keadaan jeda supaya tombol Lanjut bisa menjadwalkan ulang sisa fase. */
+    static void savePaused(Context c, JSONArray plan, int index, long remainingMs) {
+        try {
+            JSONObject st = new JSONObject();
+            st.put("plan", plan);
+            st.put("index", index);
+            st.put("remainingMs", remainingMs);
+            prefs(c).edit().putString(KEY_PAUSED, st.toString()).apply();
+        } catch (Exception ignored) {
         }
     }
 

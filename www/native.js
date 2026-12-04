@@ -139,4 +139,22 @@ $("#fin-form").addEventListener("submit", () => {
 addEventListener("prefs", chips);
 chips();
 renderQuick(); renderBackups();
+
+/* 7. tombol Jeda, Lanjut, Stop di notifikasi: samakan keadaan timer JS dengan keputusan native */
+async function applyNative() {
+  const t = typeof Notifier !== "undefined" ? Notifier.timer() : null;
+  if (!t || !t.takeCommand) return;
+  let r; try { r = await t.takeCommand(); } catch { return; }
+  if (!r || !r.cmd) return;
+  if (r.cmd === "stop") return resetFocusTimer();
+  focusRemaining = Math.max(1, Math.ceil((r.remainingMs || 0) / 1000));
+  if (focusTick) clearInterval(focusTick);
+  focusRunning = r.cmd === "resume";
+  focusEndsAt = focusRunning ? r.endsAt : null;
+  saveFocusSession(); renderFocusTimer();
+  if (focusRunning) startFocusTick();
+}
+try { const t = Notifier.timer(); t && t.addListener && t.addListener("timerCommand", applyNative); } catch {}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) applyNative(); });
+applyNative();
 })();
