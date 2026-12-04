@@ -167,6 +167,15 @@
       }
     }
 
+    function remove(key) {
+      if (typeof key !== "string" || !/^schoolhub\\.[a-zA-Z0-9._-]{1,100}$/.test(key)) return false;
+      try { storage.removeItem(key); return true; }
+      catch (error) {
+        console.warn("Orbit Data Core gagal menghapus:", key, error);
+        return false;
+      }
+    }
+
     function metadata() {
       try {
         const current = JSON.parse(storage.getItem(META_KEY) || "null");
@@ -190,6 +199,7 @@
       schemaVersion: SCHEMA_VERSION,
       read,
       write,
+      remove,
       snapshot,
       validate,
       restoreSnapshot,
