@@ -55,7 +55,7 @@
       let totalBytes = 0;
       for (const key of keys) {
         const value = data[key];
-        if (!/^schoolhub\\.[a-zA-Z0-9._-]{1,100}$/.test(key)) return null;
+        if (!/^schoolhub\.[a-zA-Z0-9._-]{1,100}$/.test(key)) return null;
         if (typeof value !== "string" || value.length > MAX_VALUE_CHARS) return null;
         try { JSON.parse(value); } catch { return null; }
         totalBytes += (key.length + value.length) * 2;
@@ -153,7 +153,7 @@
     }
 
     function write(key, value) {
-      if (typeof key !== "string" || !/^schoolhub\\.[a-zA-Z0-9._-]{1,100}$/.test(key)) return false;
+      if (typeof key !== "string" || !/^schoolhub\.[a-zA-Z0-9._-]{1,100}$/.test(key)) return false;
       let raw;
       try {
         raw = JSON.stringify(value);
@@ -168,7 +168,7 @@
     }
 
     function remove(key) {
-      if (typeof key !== "string" || !/^schoolhub\\.[a-zA-Z0-9._-]{1,100}$/.test(key)) return false;
+      if (typeof key !== "string" || !/^schoolhub\.[a-zA-Z0-9._-]{1,100}$/.test(key)) return false;
       try { storage.removeItem(key); return true; }
       catch (error) {
         console.warn("Orbit Data Core gagal menghapus:", key, error);
