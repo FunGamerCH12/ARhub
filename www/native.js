@@ -53,9 +53,9 @@ window.confirmDelete = () => {
   return Promise.resolve(true);
 };
 
-/* 8. cari tugas, catatan, transaksi */
+/* 8. pencarian terpadu untuk data pribadi Orbit */
 function openSearch() {
-  const input = h("input", { type: "search", placeholder: L("Cari tugas, catatan, transaksi", "Search tasks, notes, money") });
+  const input = h("input", { type: "search", placeholder: L("Cari di Orbit: tugas, catatan, uang, rutinitas...", "Search Orbit: tasks, notes, money, routines...") });
   const list = h("div", { className: "nv-res" });
   const close = () => ov.remove();
   const ov = h("div", { className: "nv-search" }, h("div", { className: "nv-sheet" }, h("div", { className: "nv-bar" }, input, h("button", { textContent: L("Tutup", "Close"), onclick: close })), list));
@@ -66,7 +66,20 @@ function openSearch() {
     const rows = [
       ...ls("schoolhub.tasks", []).filter(t => hit(t.title, t.subject)).map(t => ["tasks", L("Tugas", "Task"), t.title, t.subject]),
       ...ls("schoolhub.notes", []).filter(n => hit(n.title, n.content, n.body, n.text)).map(n => ["notes", L("Catatan", "Note"), n.title || L("Tanpa judul", "Untitled"), String(n.content || n.body || n.text || "").slice(0, 60)]),
-      ...ls("schoolhub.transactions", []).filter(x => hit(x.note, x.title, x.category, x.amount)).map(x => ["finance", L("Uang", "Money"), x.note || x.title || x.category, "Rp " + Number(x.amount).toLocaleString("id-ID")])
+      ...ls("schoolhub.transactions", []).filter(x => hit(x.note, x.title, x.category, x.amount)).map(x => ["finance", L("Uang", "Money"), x.note || x.title || x.category || "Transaksi", "Rp " + Number(x.amount).toLocaleString("id-ID")]),
+      ...ls("schoolhub.routines", []).filter(x => hit(x.name, x.cat, x.time)).map(x => ["routine", L("Rutinitas", "Routine"), x.name || L("Rutinitas", "Routine"), [x.time, x.cat].filter(Boolean).join(" · ")]),
+      ...(() => {
+        const goal = ls("schoolhub.goal", null);
+        return goal && hit(goal.title, goal.id)
+          ? [["home", L("Target", "Goal"), goal.title, goal.id || L("Target 90 hari", "90-day goal")]]
+          : [];
+      })(),
+      ...(() => {
+        const top3 = ls("schoolhub.top3", {});
+        return Array.isArray(top3.items)
+          ? top3.items.filter(x => hit(x.t)).map(x => ["home", L("Prioritas", "Priority"), x.t, top3.d || ""])
+          : [];
+      })()
     ].slice(0, 30);
     list.append(...(rows.length ? rows.map(([pg, kind, t, sub]) => h("button", { onclick: () => { close(); go(pg); } }, h("small", { textContent: kind }), h("span", { textContent: t }), h("small", { textContent: sub || "" }))) : [h("p", { className: "nv-note", textContent: L("Tidak ada hasil.", "No results.") })]));
   });
