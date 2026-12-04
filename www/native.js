@@ -5,7 +5,17 @@ const h = (t, a = {}, ...c) => { const e = document.createElement(t); Object.ass
 const NS = "http://www.w3.org/2000/svg";
 const icon = d => { const s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path"); s.setAttribute("viewBox", "0 0 24 24"); p.setAttribute("d", d); s.append(p); return s; };
 const buzz = ms => navigator.vibrate && navigator.vibrate(ms);
-const snap = () => { const d = {}; for (const k of Object.keys(localStorage)) if (k.startsWith("schoolhub.")) d[k] = localStorage.getItem(k); return d; };
+const snap = () => {
+  const d = {};
+  try {
+    for (const k of Object.keys(localStorage)) {
+      if (k.startsWith("schoolhub.")) d[k] = localStorage.getItem(k);
+    }
+  } catch (error) {
+    console.warn("Gagal membuat snapshot Orbit:", error);
+  }
+  return d;
+};
 const today = () => new Date().toLocaleDateString("sv-SE");
 const go = id => { const b = $(`[data-go=${id}]`) || $(`[data-page=${id}]`) || $(`[data-tab=${id}]`); b && b.click(); };
 
@@ -70,10 +80,16 @@ $("#home .home-header").after(quick);
 
 /* 5. cadangan otomatis harian, 3 hari terakhir */
 function autoBackup() {
+  const date = today();
   const list = ls("sh_auto", []);
-  if (list.some(b => b.d === today())) return;
-  list.unshift({ d: today(), data: snap() });
-  try { localStorage.setItem("sh_auto", JSON.stringify(list.slice(0, 3))); } catch {}
+  const safeList = Array.isArray(list) ? list.filter(b => b && /^\\d{4}-\\d{2}-\\d{2}$/.test(b.d)) : [];
+  const fresh = { d: date, savedAt: new Date().toISOString(), data: snap() };
+  const updated = [fresh, ...safeList.filter(b => b.d !== date)].slice(0, 3);
+  try {
+    localStorage.setItem("sh_auto", JSON.stringify(updated));
+  } catch (error) {
+    console.warn("Gagal menyimpan cadangan otomatis Orbit:", error);
+  }
 }
 const bsec = h("section", { className: "set-sec fin-card" });
 $("#settings").append(bsec);
@@ -84,12 +100,18 @@ function renderBackups() {
     h("p", { className: "nv-note", textContent: list.length ? L("Salinan harian, 3 hari terakhir. Melindungi dari salah hapus atau salah pulihkan, bukan dari aplikasi yang dihapus.", "Daily copies, last 3 days. Protects against mistakes, not against uninstalling the app.") : L("Belum ada salinan.", "No copies yet.") }),
     ...list.map(b => h("div", { className: "nv-row" }, h("span", { textContent: b.d }), h("button", { textContent: L("Pulihkan", "Restore"), onclick: async () => {
       if (!await showDialog({ title: L("Pulihkan salinan?", "Restore copy?"), message: L("Semua data diganti dengan salinan " + b.d + ".", "All data is replaced with the " + b.d + " copy."), confirmText: L("Pulihkan", "Restore"), danger: true })) return;
-      Object.keys(localStorage).filter(k => k.startsWith("schoolhub.")).forEach(k => localStorage.removeItem(k));
-      Object.entries(b.data).forEach(([k, v]) => localStorage.setItem(k, v));
+      if (typeof window.orbitRestoreSnapshot !== "function" || !window.orbitRestoreSnapshot(b.data)) {
+        if (window.showAlert) showAlert(L("Cadangan tidak valid atau gagal dipulihkan. Data saat ini tetap dipertahankan.", "Backup is invalid or could not be restored. Current data is preserved."));
+        return;
+      }
       location.reload();
     } }))));
 }
-autoBackup(); document.addEventListener("visibilitychange", () => { if (document.hidden) { autoBackup(); renderBackups(); } });
+autoBackup();
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { autoBackup(); renderBackups(); }
+});
+window.addEventListener("pagehide", autoBackup);
 addEventListener("prefs", () => { renderQuick(); renderBackups(); });
 
 /* 3. input ramah jempol: chip tanggal dan kategori terakhir */
