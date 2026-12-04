@@ -7,7 +7,19 @@ const orig=new WeakMap();
 function walk(r){const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const o=orig.has(n)?orig.get(n):n.nodeValue,k=o.trim();if(!EN[k])continue;orig.set(n,o);n.nodeValue=p.lang==="en"?o.replace(k,EN[k]):o}}
 const mq=matchMedia("(prefers-color-scheme: light)");
 function theme(){const t=p.theme||"auto";document.documentElement.dataset.theme=t==="auto"?(mq.matches?"light":"dark"):t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=document.documentElement.dataset.theme==="light"?"#F4F4F6":"#0E0E10"}
-window.setPref=(k,v)=>{p[k]=v;localStorage.setItem("schoolhub.prefs",JSON.stringify(p));theme();document.documentElement.lang=p.lang||"id";walk(document.body);dispatchEvent(new Event("prefs"))};
+window.setPref=(k,v)=>{
+const previous=p[k];
+p[k]=v;
+try{
+  localStorage.setItem("schoolhub.prefs",JSON.stringify(p));
+}catch(error){
+  p[k]=previous;
+  console.warn("Gagal menyimpan preferensi Orbit:",error);
+  if(typeof window.showAlert==="function") window.showAlert(L("Preferensi tidak tersimpan. Periksa ruang penyimpanan perangkat.","Preferences could not be saved. Check device storage."));
+  return false;
+}
+theme();document.documentElement.lang=p.lang||"id";walk(document.body);dispatchEvent(new Event("prefs"));return true;
+};
 theme();mq.addEventListener("change",theme);
 document.documentElement.lang=p.lang||"id";
 walk(document.body);
