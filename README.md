@@ -67,6 +67,7 @@ Dukungan Android mencakup:
 - Backup manual dapat disalin atau diekspor sebagai file JSON, lalu diimpor kembali.
 - Backup manual saat ini masih berupa JSON biasa. Simpan di tempat aman dan jangan mengirimkannya ke layanan lain jika tidak ingin isi datanya diketahui.
 - Penyimpanan fisik saat ini masih memakai `localStorage` untuk kompatibilitas dengan aplikasi yang sudah ada. Migrasi ke IndexedDB/SQLite dan backup Google Drive terenkripsi belum termasuk dalam perubahan ini.
+- Kontrak, format backup, mekanisme pemulihan, dan kebijakan kompatibilitas dijelaskan di [docs/DATA_CORE.md](docs/DATA_CORE.md).
 
 ## 🧰 Teknologi
 
