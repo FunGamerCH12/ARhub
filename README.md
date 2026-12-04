@@ -92,10 +92,11 @@ ARhub/
 ## 📦 Instalasi
 
 ### Menggunakan versi Android
-1. Buka halaman repository ini.
-2. Masuk ke tab **Actions** untuk melihat proses build yang tersedia.
-3. Jika tersedia, unduh APK dari artifact atau halaman Release.
-4. Instal APK pada perangkat Android.
+1. Buka [APK Orbit terbaru](https://raw.githubusercontent.com/FunGamerCH12/ARhub/apk-downloads/Orbit.apk).
+2. Unduh file **Orbit.apk** secara langsung (bukan ZIP).
+3. Instal pada perangkat Android. Jika Android meminta izin instalasi dari sumber ini, tinjau izinnya sebelum melanjutkan.
+
+Setiap build yang berhasil juga menyimpan APK bernomor versi di [cabang apk-downloads](https://github.com/FunGamerCH12/ARhub/tree/apk-downloads). GitHub Actions hanya menerbitkan APK release yang ditandatangani dengan keystore proyek. Build akan dihentikan jika secret penandatanganan belum tersedia; ini mencegah APK debug dengan tanda tangan berubah-ubah menggantikan unduhan resmi.
 
 ### Menjalankan versi web
 Gunakan web server lokal untuk menyajikan folder aplikasi sesuai konfigurasi proyek. Jangan membuka file HTML secara langsung apabila fitur tertentu membutuhkan konteks server.
