@@ -1,6 +1,6 @@
 
 /* =====================================
-   SCHOOL HUB - APPLICATION CORE
+   ORBIT - APPLICATION CORE
 ===================================== */
 
 const tabs = document.querySelectorAll(".tab");
@@ -2411,7 +2411,7 @@ function collectBackup() {
     if (key && key.startsWith("schoolhub.")) data[key] = localStorage.getItem(key);
   }
   return {
-    text: JSON.stringify({ app: "school-hub", version: 1, savedAt: new Date().toISOString(), data }),
+    text: JSON.stringify({ app: "orbit", version: 1, savedAt: new Date().toISOString(), data }),
     count: Object.keys(data).length
   };
 }
@@ -2455,7 +2455,7 @@ async function restoreBackup() {
     parsed = null;
   }
 
-  if (!parsed || parsed.app !== "school-hub" || !parsed.data || typeof parsed.data !== "object") {
+  if (!parsed || parsed.app !== "orbit" || !parsed.data || typeof parsed.data !== "object") {
     showBackupMessage("Teks cadangan tidak valid. Tempel seluruh teks hasil Salin cadangan.");
     return;
   }

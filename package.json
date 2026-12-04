@@ -1,8 +1,8 @@
 {
-  "name": "school-hub",
+  "name": "orbit",
   "version": "1.0.0",
   "private": true,
-  "description": "School Hub - Ruang produktivitas pelajar",
+  "description": "Orbit - Pelacak harian: tugas, fokus, uang, dan rutinitas",
   "scripts": {
     "sync": "npx cap sync android"
   },

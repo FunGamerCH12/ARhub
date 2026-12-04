@@ -93,7 +93,7 @@ jobs:
           else
             SRC=android/app/build/outputs/apk/debug/app-debug.apk
           fi
-          OUT="SchoolHub-v${VERSION_NAME}.apk"
+          OUT="Orbit-v${VERSION_NAME}.apk"
           cp "$SRC" "$OUT"
           echo "file=$OUT" >> "$GITHUB_OUTPUT"
 
@@ -110,5 +110,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "v${VERSION_NAME}" "${{ steps.apk.outputs.file }}" \
-            --title "School Hub v${VERSION_NAME}" \
+            --title "Orbit v${VERSION_NAME}" \
             --notes "APK bertanda tangan. Pasang langsung di atas versi sebelumnya, data tetap aman."

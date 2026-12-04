@@ -22,6 +22,7 @@ const manifestPath = path.join(androidApp, "src/main/AndroidManifest.xml");
 let manifest = fs.readFileSync(manifestPath, "utf8");
 
 const permissions = [
+  "android.permission.VIBRATE",                    // getar halus saat centang dan tombol utama
   "android.permission.POST_NOTIFICATIONS",
   "android.permission.SCHEDULE_EXACT_ALARM",
   "android.permission.USE_EXACT_ALARM",            // alarm tepat waktu otomatis (Android 13+)

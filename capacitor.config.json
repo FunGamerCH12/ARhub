@@ -1,6 +1,6 @@
 {
   "appId": "com.schoolhub.app",
-  "appName": "School Hub",
+  "appName": "Orbit",
   "webDir": "www",
   "plugins": {
     "LocalNotifications": {

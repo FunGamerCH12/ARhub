@@ -1041,7 +1041,7 @@ async function rtSyncNotifications(full = true) {
           batch.push({
             id: RT_ID_BASE + (Number(it.nid) || 0) * 10 + d,
             title: `Waktunya: ${it.name}`,
-            body: `${it.time} · ${cat.label}. Tandai selesai di School Hub.`,
+            body: `${it.time} · ${cat.label}. Tandai selesai di Orbit.`,
             schedule: { on: { weekday: d + 1, hour, minute }, allowWhileIdle: true },
             extra: { rt: 1 }
           });

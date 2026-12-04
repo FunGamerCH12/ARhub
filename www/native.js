@@ -1,0 +1,117 @@
+(() => {
+const $ = s => document.querySelector(s);
+const ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const h = (t, a = {}, ...c) => { const e = document.createElement(t); Object.assign(e, a); e.append(...c); return e; };
+const NS = "http://www.w3.org/2000/svg";
+const icon = d => { const s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path"); s.setAttribute("viewBox", "0 0 24 24"); p.setAttribute("d", d); s.append(p); return s; };
+const buzz = ms => navigator.vibrate && navigator.vibrate(ms);
+const snap = () => { const d = {}; for (const k of Object.keys(localStorage)) if (k.startsWith("schoolhub.")) d[k] = localStorage.getItem(k); return d; };
+const today = () => new Date().toLocaleDateString("sv-SE");
+const go = id => { const b = $(`[data-go=${id}]`) || $(`[data-page=${id}]`) || $(`[data-tab=${id}]`); b && b.click(); };
+
+/* 1. getar halus pada kontrol utama */
+document.addEventListener("click", e => { if (e.target.closest(".tab,.task-check,.timer-main-button,.focus-go,.fin-fab,.task-fab,.notes-fab,.nv-q button")) buzz(8); }, true);
+
+/* 2. hapus langsung, bisa dibatalkan 5 detik */
+let toast, tm;
+function showToast(msg, undo) {
+  if (toast) toast.remove(); clearTimeout(tm);
+  toast = h("div", { className: "nv-toast", role: "status" }, h("span", { textContent: msg }));
+  if (undo) toast.append(h("button", { textContent: L("Batalkan", "Undo"), onclick: () => { undo(); toast.remove(); } }));
+  document.body.append(toast); tm = setTimeout(() => toast.remove(), 5000);
+}
+const RENDER = ["renderTasks", "renderNotes", "renderFinance", "updateHome", "updateMoreSummary", "updateFinanceSummary", "updateTaskSummary"];
+window.confirmDelete = () => {
+  const before = snap();
+  setTimeout(() => {
+    const after = snap();
+    const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(k => before[k] !== after[k]);
+    if (!keys.length) return;
+    showToast(L("Dihapus", "Deleted"), () => {
+      keys.forEach(k => before[k] == null ? localStorage.removeItem(k) : localStorage.setItem(k, before[k]));
+      if (keys.some(k => /routine/i.test(k))) return location.reload();
+      RENDER.forEach(n => { try { window[n] && window[n](); } catch {} });
+    });
+  }, 60);
+  return Promise.resolve(true);
+};
+
+/* 8. cari tugas, catatan, transaksi */
+function openSearch() {
+  const input = h("input", { type: "search", placeholder: L("Cari tugas, catatan, transaksi", "Search tasks, notes, money") });
+  const list = h("div", { className: "nv-res" });
+  const close = () => ov.remove();
+  const ov = h("div", { className: "nv-search" }, h("div", { className: "nv-sheet" }, h("div", { className: "nv-bar" }, input, h("button", { textContent: L("Tutup", "Close"), onclick: close })), list));
+  ov.addEventListener("click", e => { if (e.target === ov) close(); });
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase(); list.replaceChildren(); if (!q) return;
+    const hit = (...v) => v.some(s => String(s ?? "").toLowerCase().includes(q));
+    const rows = [
+      ...ls("schoolhub.tasks", []).filter(t => hit(t.title, t.subject)).map(t => ["tasks", L("Tugas", "Task"), t.title, t.subject]),
+      ...ls("schoolhub.notes", []).filter(n => hit(n.title, n.content, n.body, n.text)).map(n => ["notes", L("Catatan", "Note"), n.title || L("Tanpa judul", "Untitled"), String(n.content || n.body || n.text || "").slice(0, 60)]),
+      ...ls("schoolhub.transactions", []).filter(x => hit(x.note, x.title, x.category, x.amount)).map(x => ["finance", L("Uang", "Money"), x.note || x.title || x.category, "Rp " + Number(x.amount).toLocaleString("id-ID")])
+    ].slice(0, 30);
+    list.append(...(rows.length ? rows.map(([pg, kind, t, sub]) => h("button", { onclick: () => { close(); go(pg); } }, h("small", { textContent: kind }), h("span", { textContent: t }), h("small", { textContent: sub || "" }))) : [h("p", { className: "nv-note", textContent: L("Tidak ada hasil.", "No results.") })]));
+  });
+  document.body.append(ov); input.focus();
+}
+
+/* 4. aksi cepat di beranda */
+const quick = h("div", { className: "nv-q" });
+function renderQuick() {
+  quick.replaceChildren(...[
+    [L("Catat uang", "Add money"), "M4 7h16v10H4zM12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z", () => { go("finance"); setTimeout(() => window.openFinForm && openFinForm(), 160); }],
+    [L("Tambah tugas", "Add task"), "M9 12l2 2 4-4M5 4h14v16H5z", () => { go("tasks"); setTimeout(() => window.openTaskModal && openTaskModal(), 160); }],
+    [L("Mulai fokus", "Start focus"), "M12 8v4l3 2M12 3a9 9 0 100 18 9 9 0 000-18z", () => go("focus")],
+    [L("Cari", "Search"), "M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4", openSearch]
+  ].map(([label, d, fn]) => h("button", { type: "button", onclick: fn }, icon(d), h("span", { textContent: label }))));
+}
+$("#home .home-header").after(quick);
+
+/* 5. cadangan otomatis harian, 3 hari terakhir */
+function autoBackup() {
+  const list = ls("sh_auto", []);
+  if (list.some(b => b.d === today())) return;
+  list.unshift({ d: today(), data: snap() });
+  try { localStorage.setItem("sh_auto", JSON.stringify(list.slice(0, 3))); } catch {}
+}
+const bsec = h("section", { className: "set-sec fin-card" });
+$("#settings").append(bsec);
+function renderBackups() {
+  const list = ls("sh_auto", []);
+  bsec.replaceChildren(
+    h("span", { className: "section-kicker", textContent: L("CADANGAN OTOMATIS", "AUTO BACKUP") }),
+    h("p", { className: "nv-note", textContent: list.length ? L("Salinan harian, 3 hari terakhir. Melindungi dari salah hapus atau salah pulihkan, bukan dari aplikasi yang dihapus.", "Daily copies, last 3 days. Protects against mistakes, not against uninstalling the app.") : L("Belum ada salinan.", "No copies yet.") }),
+    ...list.map(b => h("div", { className: "nv-row" }, h("span", { textContent: b.d }), h("button", { textContent: L("Pulihkan", "Restore"), onclick: async () => {
+      if (!await showDialog({ title: L("Pulihkan salinan?", "Restore copy?"), message: L("Semua data diganti dengan salinan " + b.d + ".", "All data is replaced with the " + b.d + " copy."), confirmText: L("Pulihkan", "Restore"), danger: true })) return;
+      Object.keys(localStorage).filter(k => k.startsWith("schoolhub.")).forEach(k => localStorage.removeItem(k));
+      Object.entries(b.data).forEach(([k, v]) => localStorage.setItem(k, v));
+      location.reload();
+    } }))));
+}
+autoBackup(); document.addEventListener("visibilitychange", () => { if (document.hidden) { autoBackup(); renderBackups(); } });
+addEventListener("prefs", () => { renderQuick(); renderBackups(); });
+
+/* 3. input ramah jempol: chip tanggal dan kategori terakhir */
+function chips() {
+  document.querySelectorAll(".nv-chips").forEach(e => e.remove());
+  const add = (inputId, opts) => {
+    const trig = $(`[data-date-for="${inputId}"]`); if (!trig) return;
+    trig.after(h("div", { className: "nv-chips" }, ...opts.map(([label, off]) => h("button", { type: "button", textContent: label, onclick: () => {
+      const d = new Date(); d.setDate(d.getDate() + off);
+      document.getElementById(inputId).value = dateKey(d); refreshDateTrigger(inputId); buzz(8);
+    } }))));
+  };
+  add("task-date-input", [[L("Hari ini", "Today"), 0], [L("Besok", "Tomorrow"), 1], [L("Minggu depan", "Next week"), 7]]);
+  add("fin-date-input", [[L("Hari ini", "Today"), 0], [L("Kemarin", "Yesterday"), -1]]);
+}
+const rf = window.renderFinCategoryGrid;
+window.renderFinCategoryGrid = (type, sel) => rf(type, sel ?? ls("sh_lastcat", {})[type]);
+$("#fin-form").addEventListener("submit", () => {
+  const type = $('input[name="fin-type"]:checked')?.value, cat = $('input[name="fin-cat"]:checked')?.value;
+  if (type && cat) localStorage.setItem("sh_lastcat", JSON.stringify({ ...ls("sh_lastcat", {}), [type]: cat }));
+}, true);
+addEventListener("prefs", chips);
+chips();
+renderQuick(); renderBackups();
+})();

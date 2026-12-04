@@ -1,4 +1,4 @@
-# School Hub: panduan build dan update APK
+# Orbit: panduan build dan update APK
 
 ## 1. Isi 4 Secrets (sekali saja)
 Repo di GitHub > Settings > Secrets and variables > Actions > New repository secret.
@@ -16,7 +16,7 @@ Kalau kunci hilang, APK baru tidak bisa dipasang di atas yang lama.
 
 ## 2. Build
 Setiap push ke `main` menjalankan workflow. Hasilnya:
-- Halaman **Releases** di repo: APK `SchoolHub-v1.N.apk` (paling mudah diunduh dari HP).
+- Halaman **Releases** di repo: APK `Orbit-v1.N.apk` (paling mudah diunduh dari HP).
 - Tab **Actions** > run terbaru > Artifacts.
 
 ## 3. Pasang
@@ -29,7 +29,7 @@ Setiap push ke `main` menjalankan workflow. Hasilnya:
   walau aplikasi ditutup.
 - Hyper Island memakai fitur Live Updates (Android 16 / HyperOS 3.0.300 ke atas).
   Buka Lainnya > Pengaturan untuk melihat statusnya dan membuka pengaturan terkait.
-- Di HyperOS: Setelan > Aplikasi > School Hub > Penghemat baterai: **Tanpa batasan**,
+- Di HyperOS: Setelan > Aplikasi > Orbit > Penghemat baterai: **Tanpa batasan**,
   aktifkan **Mulai otomatis**, dan kunci aplikasi di Recents.
 - Tombol **Uji notifikasi 20 detik** di Pengaturan untuk mengecek semuanya.
 
