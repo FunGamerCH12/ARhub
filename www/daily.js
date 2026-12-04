@@ -3,11 +3,17 @@
 const $ = s => document.querySelector(s);
 const ls = (k, d) => window.OrbitDataCore ? window.OrbitDataCore.read("schoolhub." + k, d) : (() => { try { return JSON.parse(localStorage.getItem("schoolhub." + k)) ?? d } catch { return d } })();
 const sv = (k, v) => {
+  if (window.OrbitDataCore) {
+    const ok = window.OrbitDataCore.write("schoolhub." + k, v);
+    if (!ok) saveError();
+    return ok;
+  }
   try {
     localStorage.setItem("schoolhub." + k, JSON.stringify(v));
     return true;
   } catch (error) {
     console.warn("Gagal menyimpan data harian:", k, error);
+    saveError();
     return false;
   }
 };
