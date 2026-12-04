@@ -57,6 +57,15 @@ Dukungan Android mencakup:
 - Haptic feedback pada perangkat yang mendukung.
 - Proses build APK melalui GitHub Actions.
 
+## 🧠 Data & Privasi
+
+- Data utama disimpan secara lokal pada perangkat.
+- Modul utama mulai menggunakan Orbit Data Core sebagai kontrak penyimpanan bersama.
+- Backup manual versi 2 memiliki checksum SHA-256 untuk mendeteksi perubahan atau kerusakan yang tidak disengaja; checksum bukan enkripsi atau tanda tangan keamanan.
+- Backup versi 1 tetap didukung agar data lama dapat dipulihkan.
+- Backup manual saat ini masih berupa JSON biasa. Simpan di tempat aman dan jangan mengirimkannya ke layanan lain jika tidak ingin isi datanya diketahui.
+- Penyimpanan fisik saat ini masih memakai `localStorage` untuk kompatibilitas dengan aplikasi yang sudah ada. Migrasi ke IndexedDB/SQLite dan backup Google Drive terenkripsi belum termasuk dalam perubahan ini.
+
 ## 🧰 Teknologi
 
 | Teknologi | Penggunaan |
