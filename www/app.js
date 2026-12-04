@@ -207,18 +207,22 @@ function dateKey(date = new Date()) {
 }
 
 function parseLocalDate(value) {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return null;
 
-  if (!value) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
 
-  const parts = String(value).split("-").map(Number);
+  const date = new Date(0);
+  date.setHours(0, 0, 0, 0);
+  date.setFullYear(year, month - 1, day);
 
-  if (parts.length !== 3 || parts.some(Number.isNaN)) {
-    return null;
-  }
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) return null;
 
-  const date = new Date(parts[0], parts[1] - 1, parts[2]);
-
-  return Number.isNaN(date.getTime()) ? null : date;
+  return date;
 }
 
 function formatDeadline(value) {
@@ -2446,40 +2450,99 @@ async function copyBackup() {
     : "Salin otomatis gagal. Teks cadangan sudah tampil di kotak, tekan lama lalu pilih Salin.");
 }
 
+function validateBackupData(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+
+  const keys = Object.keys(data);
+  if (!keys.length || keys.length > 100) return null;
+
+  const entries = [];
+  let totalBytes = 0;
+
+  for (const key of keys) {
+    const value = data[key];
+    if (!/^schoolhub\\.[a-zA-Z0-9._-]{1,100}$/.test(key) || typeof value !== "string") return null;
+    if (value.length > 2 * 1024 * 1024) return null;
+
+    try {
+      JSON.parse(value);
+    } catch {
+      return null;
+    }
+
+    totalBytes += (key.length + value.length) * 2;
+    if (totalBytes > 5 * 1024 * 1024) return null;
+    entries.push([key, value]);
+  }
+
+  return entries;
+}
+
+function restoreStorageSnapshot(data) {
+  const entries = validateBackupData(data);
+  if (!entries) return false;
+
+  const previous = {};
+  for (const key of Object.keys(localStorage)) {
+    if (key.startsWith("schoolhub.")) previous[key] = localStorage.getItem(key);
+  }
+
+  try {
+    Object.keys(localStorage)
+      .filter(key => key.startsWith("schoolhub."))
+      .forEach(key => localStorage.removeItem(key));
+    entries.forEach(([key, value]) => localStorage.setItem(key, value));
+    return true;
+  } catch (error) {
+    console.error("Pemulihan gagal; mengembalikan data sebelumnya.", error);
+    try {
+      Object.keys(localStorage)
+        .filter(key => key.startsWith("schoolhub."))
+        .forEach(key => localStorage.removeItem(key));
+      Object.entries(previous).forEach(([key, value]) => localStorage.setItem(key, value));
+    } catch (rollbackError) {
+      console.error("Pemulihan cadangan data sebelumnya juga gagal.", rollbackError);
+    }
+    return false;
+  }
+}
+
+window.orbitRestoreSnapshot = restoreStorageSnapshot;
+
 async function restoreBackup() {
   const raw = document.getElementById("backup-text").value.trim();
   let parsed = null;
   try {
+    if (raw.length > 5 * 1024 * 1024) throw new Error("Cadangan terlalu besar");
     parsed = JSON.parse(raw);
   } catch (error) {
     parsed = null;
   }
 
-  if (!parsed || parsed.app !== "orbit" || !parsed.data || typeof parsed.data !== "object") {
-    showBackupMessage("Teks cadangan tidak valid. Tempel seluruh teks hasil Salin cadangan.");
+  const entries = parsed && parsed.app === "orbit" &&
+    (parsed.version === undefined || parsed.version === 1)
+    ? validateBackupData(parsed.data)
+    : null;
+
+  if (!entries) {
+    showBackupMessage("Cadangan tidak valid, kosong, rusak, atau tidak didukung. Data saat ini tetap aman.");
     return;
   }
 
   const ok = await showDialog({
     title: "Pulihkan data?",
-    message: "Data di aplikasi ini akan diganti dengan isi cadangan.",
+    message: "Data Orbit saat ini akan diganti dengan isi cadangan yang sudah divalidasi.",
     confirmText: "Pulihkan",
     danger: true,
     icon: "alert"
   });
   if (!ok) return;
 
-  try {
-    const entries = Object.keys(parsed.data)
-      .filter(key => key.startsWith("schoolhub.") && typeof parsed.data[key] === "string");
-    Object.keys(localStorage)
-      .filter(key => key.startsWith("schoolhub."))
-      .forEach(key => localStorage.removeItem(key));
-    entries.forEach(key => localStorage.setItem(key, parsed.data[key]));
-    location.reload();
-  } catch (error) {
-    showBackupMessage("Gagal memulihkan data.");
+  if (!restoreStorageSnapshot(parsed.data)) {
+    showBackupMessage("Pemulihan gagal. Data sebelumnya dipertahankan sejauh penyimpanan mengizinkan.");
+    return;
   }
+  location.reload();
 }
 
 async function runNotificationTest() {
