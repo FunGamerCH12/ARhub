@@ -100,3 +100,12 @@ test("completed journal is cleaned without rolling back committed data", () => {
   assert.equal(storage.getItem("schoolhub.tasks"), '[{"id":"new"}]');
   assert.equal(storage.getItem(JOURNAL_KEY), null);
 });
+
+test("restore works when the destination device has no existing Orbit data", () => {
+  const storage = new MemoryStorage({ "unrelated.key": "keep" });
+  const core = create(storage);
+  const result = core.restoreSnapshot({ "schoolhub.tasks": "[]" });
+  assert.equal(result.ok, true);
+  assert.equal(storage.getItem("schoolhub.tasks"), "[]");
+  assert.equal(storage.getItem("unrelated.key"), "keep");
+});
