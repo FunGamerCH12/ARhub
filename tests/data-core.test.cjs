@@ -6,6 +6,7 @@ class MemoryStorage {
   constructor(seed = {}) {
     this.data = new Map(Object.entries(seed));
     this.failSet = null;
+    this.failRemove = null;
   }
   get length() { return this.data.size; }
   key(index) { return [...this.data.keys()][index] ?? null; }
@@ -14,7 +15,10 @@ class MemoryStorage {
     if (this.failSet && this.failSet(key, value)) throw new Error("simulated quota/write failure");
     this.data.set(String(key), String(value));
   }
-  removeItem(key) { this.data.delete(key); }
+  removeItem(key) {
+    if (this.failRemove && this.failRemove(key)) throw new Error("simulated remove failure");
+    this.data.delete(key);
+  }
 }
 
 test("read/write only accept Orbit namespace and preserve JSON values", () => {
@@ -108,4 +112,14 @@ test("restore works when the destination device has no existing Orbit data", () 
   assert.equal(result.ok, true);
   assert.equal(storage.getItem("schoolhub.tasks"), "[]");
   assert.equal(storage.getItem("unrelated.key"), "keep");
+});
+
+test("journal cleanup failure does not undo a completed restore", () => {
+  const storage = new MemoryStorage({ "schoolhub.tasks": "[]" });
+  storage.failRemove = key => key === JOURNAL_KEY;
+  const core = create(storage);
+  const result = core.restoreSnapshot({ "schoolhub.tasks": '[{"id":"new"}]' });
+  assert.equal(result.ok, true);
+  assert.equal(storage.getItem("schoolhub.tasks"), '[{"id":"new"}]');
+  assert.equal(JSON.parse(storage.getItem(JOURNAL_KEY)).state, "done");
 });
