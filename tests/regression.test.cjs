@@ -69,9 +69,9 @@ test("tanggal kalender mustahil dan format non-ISO ditolak", () => {
 });
 
 test("backup hanya menerima objek berisi data Orbit JSON yang valid", () => {
-  assert.deepEqual(
-    validateBackupData({ "schoolhub.tasks": "[]", "schoolhub.prefs": "{}" }),
-    [["schoolhub.tasks", "[]"], ["schoolhub.prefs", "{}"]]
+  assert.equal(
+    JSON.stringify(validateBackupData({ "schoolhub.tasks": "[]", "schoolhub.prefs": "{}" })),
+    JSON.stringify([["schoolhub.tasks", "[]"], ["schoolhub.prefs", "{}"]])
   );
   assert.equal(validateBackupData({}), null);
   assert.equal(validateBackupData([]), null);
