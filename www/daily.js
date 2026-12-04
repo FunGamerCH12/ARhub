@@ -1,7 +1,7 @@
 /* Target 90 hari + 3 prioritas harian (Home) dan pilihan tema/bahasa (Pengaturan). */
 (() => {
 const $ = s => document.querySelector(s);
-const ls = (k, d) => { try { return JSON.parse(localStorage.getItem("schoolhub." + k)) ?? d } catch { return d } };
+const ls = (k, d) => window.OrbitDataCore ? window.OrbitDataCore.read("schoolhub." + k, d) : (() => { try { return JSON.parse(localStorage.getItem("schoolhub." + k)) ?? d } catch { return d } })();
 const sv = (k, v) => {
   try {
     localStorage.setItem("schoolhub." + k, JSON.stringify(v));
@@ -15,6 +15,11 @@ const saveError = () => {
   if (typeof window.showAlert === "function") window.showAlert(L("Data tidak tersimpan. Periksa ruang penyimpanan perangkat.", "Data was not saved. Check available device storage."));
 };
 const removeSafe = key => {
+  if (window.OrbitDataCore) {
+    const ok = window.OrbitDataCore.remove(key);
+    if (!ok) saveError();
+    return ok;
+  }
   try { localStorage.removeItem(key); return true; }
   catch (error) { console.warn("Gagal menghapus data harian:", key, error); saveError(); return false; }
 };
