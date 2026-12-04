@@ -13,6 +13,7 @@ const snap = () => {
     }
   } catch (error) {
     console.warn("Gagal membuat snapshot Orbit:", error);
+    d.__snapshotError = true;
   }
   return d;
 };
@@ -83,7 +84,9 @@ function autoBackup() {
   const date = today();
   const list = ls("sh_auto", []);
   const safeList = Array.isArray(list) ? list.filter(b => b && /^\d{4}-\d{2}-\d{2}$/.test(b.d)) : [];
-  const fresh = { d: date, savedAt: new Date().toISOString(), data: snap() };
+  const data = snap();
+  if (data.__snapshotError) return;
+  const fresh = { d: date, savedAt: new Date().toISOString(), data };
   const updated = [fresh, ...safeList.filter(b => b.d !== date)].slice(0, 3);
   try {
     localStorage.setItem("sh_auto", JSON.stringify(updated));
