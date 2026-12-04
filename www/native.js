@@ -1,6 +1,6 @@
 (() => {
 const $ = s => document.querySelector(s);
-const ls = (k, d) => window.OrbitDataCore ? window.OrbitDataCore.read(k, d) : (() => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } })();
+const ls = (k, d) => window.OrbitDataCore ? (window.OrbitDataCore.read(k, d) ?? d) : (() => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } })();
 const h = (t, a = {}, ...c) => { const e = document.createElement(t); Object.assign(e, a); e.append(...c); return e; };
 const NS = "http://www.w3.org/2000/svg";
 const icon = d => { const s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path"); s.setAttribute("viewBox", "0 0 24 24"); p.setAttribute("d", d); s.append(p); return s; };
