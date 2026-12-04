@@ -105,12 +105,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch --orphan apk-downloads
-          git rm -rf . || true
-          cp "$RUNNER_TEMP/Orbit.apk" ./Orbit.apk
-          cp "$RUNNER_TEMP/Orbit-v${VERSION_NAME}-build${GITHUB_RUN_NUMBER}.apk" "./Orbit-v${VERSION_NAME}-build${GITHUB_RUN_NUMBER}.apk"
-          git add Orbit.apk "Orbit-v${VERSION_NAME}-build${GITHUB_RUN_NUMBER}.apk"
-          git commit -m "Publish Orbit v${VERSION_NAME} build ${GITHUB_RUN_NUMBER}"
-          git push origin HEAD:apk-downloads --force
+          set -e
+          PUBLISH_DIR="$RUNNER_TEMP/apk-publish"
+          mkdir -p "$PUBLISH_DIR"
+          git -C "$PUBLISH_DIR" init -b apk-downloads
+          git -C "$PUBLISH_DIR" config user.name "github-actions[bot]"
+          git -C "$PUBLISH_DIR" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp "$RUNNER_TEMP/Orbit.apk" "$PUBLISH_DIR/Orbit.apk"
+          cp "$RUNNER_TEMP/Orbit-v${VERSION_NAME}-build${GITHUB_RUN_NUMBER}.apk" "$PUBLISH_DIR/Orbit-v${VERSION_NAME}-build${GITHUB_RUN_NUMBER}.apk"
+          git -C "$PUBLISH_DIR" add Orbit.apk "Orbit-v${VERSION_NAME}-build${GITHUB_RUN_NUMBER}.apk"
+          git -C "$PUBLISH_DIR" commit -m "Publish Orbit v${VERSION_NAME} build ${GITHUB_RUN_NUMBER}"
+          git -C "$PUBLISH_DIR" remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git -C "$PUBLISH_DIR" push --force origin apk-downloads
