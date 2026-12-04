@@ -130,7 +130,10 @@
       try {
         replace(entries);
         storage.setItem(JOURNAL_KEY, JSON.stringify({ ...journal, state: "done" }));
-        storage.removeItem(JOURNAL_KEY);
+        // Cleanup is not part of the commit: a leftover "done" journal is safe
+        // and will be removed on the next launch.
+        try { storage.removeItem(JOURNAL_KEY); }
+        catch (cleanupError) { console.warn("Jurnal selesai belum bisa dibersihkan.", cleanupError); }
         return { ok: true };
       } catch (error) {
         try {
