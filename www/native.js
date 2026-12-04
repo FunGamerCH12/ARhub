@@ -82,7 +82,7 @@ $("#home .home-header").after(quick);
 function autoBackup() {
   const date = today();
   const list = ls("sh_auto", []);
-  const safeList = Array.isArray(list) ? list.filter(b => b && /^\\d{4}-\\d{2}-\\d{2}$/.test(b.d)) : [];
+  const safeList = Array.isArray(list) ? list.filter(b => b && /^\d{4}-\d{2}-\d{2}$/.test(b.d)) : [];
   const fresh = { d: date, savedAt: new Date().toISOString(), data: snap() };
   const updated = [fresh, ...safeList.filter(b => b.d !== date)].slice(0, 3);
   try {
