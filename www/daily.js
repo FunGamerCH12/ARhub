@@ -14,6 +14,10 @@ const sv = (k, v) => {
 const saveError = () => {
   if (typeof window.showAlert === "function") window.showAlert(L("Data tidak tersimpan. Periksa ruang penyimpanan perangkat.", "Data was not saved. Check available device storage."));
 };
+const removeSafe = key => {
+  try { localStorage.removeItem(key); return true; }
+  catch (error) { console.warn("Gagal menghapus data harian:", key, error); saveError(); return false; }
+};
 const K = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const h = (t, a = {}, ...c) => { const e = document.createElement(t); Object.assign(e, a); e.append(...c); return e };
 const icon = d => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.innerHTML = d; return s };
@@ -46,7 +50,7 @@ function goalForm(g) {
   if (g) {
     actions.append(
       h("button", { type: "button", className: "dl-btn danger", textContent: L("Hapus", "Delete"), onclick: () => {
-        if (confirm(L("Hapus target ini?", "Delete this goal?"))) { localStorage.removeItem("schoolhub.goal"); editing = false; render(); }
+        if (confirm(L("Hapus target ini?", "Delete this goal?")) && removeSafe("schoolhub.goal")) { editing = false; render(); }
       } }),
       h("button", { type: "button", className: "dl-btn", textContent: L("Batal", "Cancel"), onclick: () => { editing = false; render(); } })
     );
@@ -69,7 +73,7 @@ function goalRow(g, today) {
       h("div", { className: "dl-goal" }, h("strong", { textContent: g.title }), h("small", { textContent: note })),
       edit),
     h("i", { className: "dl-bar" }, h("u", { style: "width:" + (n / .9) + "%" })),
-    n >= 90 ? h("button", { type: "button", className: "dl-btn primary", textContent: L("Mulai target baru", "Start a new goal"), onclick: () => { localStorage.removeItem("schoolhub.goal"); render(); } }) : "");
+    n >= 90 ? h("button", { type: "button", className: "dl-btn primary", textContent: L("Mulai target baru", "Start a new goal"), onclick: () => { if (removeSafe("schoolhub.goal")) render(); } }) : "");
 }
 
 function priorities(items, today) {
