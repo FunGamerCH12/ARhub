@@ -34,4 +34,6 @@ Format mengikuti prinsip Keep a Changelog dan menggunakan Semantic Versioning.
 
 ## Unreleased
 
-Belum ada perubahan yang dicatat untuk versi berikutnya.
+### Fixed
+- Memperbaiki posisi notifikasi **Batalkan** setelah penghapusan agar tampil di atas tombol aksi mengambang (Tambah Tugas, Catatan, dan Pengeluaran), sehingga tidak tertutup dan tetap dapat digunakan.
+- Perbaikan telah diuji pada aplikasi Android.
