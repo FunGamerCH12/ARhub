@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write   # untuk membuat Release berisi APK
+  contents: read
 
 concurrency:
   group: build-apk
@@ -19,13 +19,19 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VERSION_CODE: ${{ github.run_number }}
-      VERSION_NAME: 1.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Ambil versi aplikasi
+        run: |
+          VERSION_NAME=$(node -p "require('./package.json').version")
+          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+          echo "Build Orbit versi $VERSION_NAME (build $GITHUB_RUN_NUMBER)"
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - uses: actions/setup-java@v4
         with:
@@ -35,7 +41,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Install dependency
-        run: npm install
+        run: npm ci
 
       - name: Perkecil file web (minify)
         run: |
@@ -52,10 +58,10 @@ jobs:
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
             echo "KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
             echo "signed=true" >> "$GITHUB_OUTPUT"
-            echo "Kunci ditemukan: APK akan ditandatangani (bisa update langsung)."
+            echo "Kunci ditemukan: APK akan ditandatangani."
           else
             echo "signed=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Secrets kunci belum diisi. Build debug dibuat dan TIDAK bisa dipakai untuk update antar versi."
+            echo "::warning::Secrets kunci belum diisi. Build debug dibuat."
           fi
 
       - name: Buat project Android
@@ -93,22 +99,13 @@ jobs:
           else
             SRC=android/app/build/outputs/apk/debug/app-debug.apk
           fi
-          OUT="Orbit-v${VERSION_NAME}.apk"
+          OUT="Orbit-v${VERSION_NAME}-build${GITHUB_RUN_NUMBER}.apk"
           cp "$SRC" "$OUT"
           echo "file=$OUT" >> "$GITHUB_OUTPUT"
 
-      - name: Upload APK
+      - name: Upload APK sebagai Actions Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: school-hub-apk
+          name: orbit-apk-build-${{ github.run_number }}
           path: ${{ steps.apk.outputs.file }}
           retention-days: 14
-
-      - name: Terbitkan Release (APK bisa diunduh dari HP)
-        if: steps.key.outputs.signed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "v${VERSION_NAME}" "${{ steps.apk.outputs.file }}" \
-            --title "Orbit v${VERSION_NAME}" \
-            --notes "APK bertanda tangan. Pasang langsung di atas versi sebelumnya, data tetap aman."
