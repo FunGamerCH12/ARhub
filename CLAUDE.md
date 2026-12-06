@@ -10,6 +10,7 @@ Before proposing or changing architecture, read:
 2. `docs/ARCHITECTURE_STATUS.md` — what is actually implemented, technical constraints, known limitations and current handoff state.
 3. `docs/ROADMAP.md` — phased plan and implementation status.
 4. `docs/DATA_CORE.md` — storage contract, backup format, recovery and compatibility rules.
+   Also `docs/RECORD_CONTRACT.md` — how existing stored data maps to canonical records, with known identity and timestamp gaps.
 5. `README.md` and relevant source/tests for the task.
 
 The repository code is the authority for current implementation. If a document conflicts with code, do not silently assume either is correct: inspect the implementation, identify the discrepancy, and update the relevant documentation with the change.
@@ -117,6 +118,7 @@ Inspect `package.json` and workflows before assuming commands are unchanged. Cur
 npm ci
 npm test
 node --check www/data-core.js
+node --check www/records.js
 node --check www/app.js
 node --check www/routine.js
 node --check www/native.js

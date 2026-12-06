@@ -63,25 +63,11 @@ function openSearch() {
   input.addEventListener("input", () => {
     const q = input.value.trim().toLowerCase(); list.replaceChildren(); if (!q) return;
     const hit = (...v) => v.some(s => String(s ?? "").toLowerCase().includes(q));
-    const records = key => { const value = ls(key, []); return Array.isArray(value) ? value : []; };
-    const rows = [
-      ...records("schoolhub.tasks").filter(t => hit(t.title, t.subject)).map(t => ["tasks", L("Tugas", "Task"), t.title, t.subject]),
-      ...records("schoolhub.notes").filter(n => hit(n.title, n.content, n.body, n.text)).map(n => ["notes", L("Catatan", "Note"), n.title || L("Tanpa judul", "Untitled"), String(n.content || n.body || n.text || "").slice(0, 60)]),
-      ...records("schoolhub.transactions").filter(x => hit(x.note, x.title, x.category, x.amount)).map(x => ["finance", L("Uang", "Money"), x.note || x.title || x.category || "Transaksi", "Rp " + Number(x.amount).toLocaleString("id-ID")]),
-      ...records("schoolhub.routines").filter(x => hit(x.name, x.cat, x.time)).map(x => ["routine", L("Rutinitas", "Routine"), x.name || L("Rutinitas", "Routine"), [x.time, x.cat].filter(Boolean).join(" · ")]),
-      ...(() => {
-        const goal = ls("schoolhub.goal", null);
-        return goal && typeof goal === "object" && hit(goal.title, goal.id)
-          ? [["home", L("Target", "Goal"), goal.title, goal.id || L("Target 90 hari", "90-day goal")]]
-          : [];
-      })(),
-      ...(() => {
-        const top3 = ls("schoolhub.top3", {});
-        return top3 && typeof top3 === "object" && Array.isArray(top3.items)
-          ? top3.items.filter(x => hit(x.t)).map(x => ["home", L("Prioritas", "Priority"), x.t, top3.d || ""])
-          : [];
-      })()
-    ].slice(0, 30);
+    const kinds = { task: ["tasks", L("Tugas", "Task")], note: ["notes", L("Catatan", "Note")], transaction: ["finance", L("Uang", "Money")], routine: ["routine", L("Rutinitas", "Routine")], goal: ["home", L("Target", "Goal")], priority: ["home", L("Prioritas", "Priority")] };
+    const rows = OrbitRecords.project(ls).records
+      .filter(r => hit(r.title, r.text))
+      .slice(0, 30)
+      .map(r => [kinds[r.type][0], kinds[r.type][1], r.title || L("Tanpa judul", "Untitled"), r.text.slice(0, 60) || (r.createdAt || "").slice(0, 10)]);
     list.append(...(rows.length ? rows.map(([pg, kind, t, sub]) => h("button", { onclick: () => { close(); go(pg); } }, h("small", { textContent: kind }), h("span", { textContent: t }), h("small", { textContent: sub || "" }))) : [h("p", { className: "nv-note", textContent: L("Tidak ada hasil.", "No results.") })]));
   });
   document.body.append(ov); input.focus();

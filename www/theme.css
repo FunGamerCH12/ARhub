@@ -114,7 +114,7 @@ body { font-family: var(--font); letter-spacing: -.01em; }
 #home .focus-time { display: flex; align-items: baseline; gap: 3px; line-height: 1.1; }
 #home .focus-time > span { font-size: 24px; font-weight: 650; letter-spacing: -.03em; }
 #home .focus-time small { margin: 0 6px 0 0; font-size: 12px; }
-.focus-compact-sub { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 11px; color: var(--muted); }
+.focus-compact-sub { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 12px; color: var(--muted); }
 #home .focus-progress-track { display: none; }
 .focus-go {
   width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center;
@@ -140,7 +140,7 @@ body { font-family: var(--font); letter-spacing: -.01em; }
 #home .task-subject-icon svg { width: 16px; }
 #home .upcoming-content { min-width: 0; flex: 1; }
 #home .upcoming-content strong { font-size: 13px; }
-#home .upcoming-content span { font-size: 11px; }
+#home .upcoming-content span { font-size: 12px; }
 #home .upcoming-list .empty-state {
   display: flex; flex-direction: row; align-items: center; gap: 10px;
   padding: 12px 0; text-align: left; background: none; border: 0;
@@ -156,7 +156,7 @@ body { font-family: var(--font); letter-spacing: -.01em; }
 .finance-compact .finance-amount { display: block; margin-top: 3px; font-size: 24px; font-weight: 650; letter-spacing: -.04em; line-height: 1.1; }
 .finance-pct { font-size: 13px; font-weight: 650; color: var(--accent-ink); }
 .finance-compact .finance-progress-track { height: 4px; margin: 12px 0 8px; border-radius: 2px; overflow: hidden; }
-.finance-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; color: var(--muted); }
+.finance-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); }
 .finance-meta b { font-weight: 650; color: var(--text-2); }
 
 /* =====================================================
@@ -232,7 +232,7 @@ body { font-family: var(--font); letter-spacing: -.01em; }
 .hm.rest { background: #8B9CFF; opacity: .75; }
 .hm.none { background: transparent; box-shadow: none; border: 1px solid var(--border); }
 .hm.pad { visibility: hidden; }
-.rt-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 11px; color: var(--muted); }
+.rt-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 12px; color: var(--muted); }
 .rt-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .rt-legend .hm { width: 10px; height: 10px; aspect-ratio: auto; }
 
@@ -310,3 +310,16 @@ button:active,.tab:active{transform:scale(.96)}
 #task-modal,#note-modal,#fin-modal,#fin-budget-modal,#rt-modal{padding:0!important}
 .nv-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .nv-chips button{padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--text);font:inherit;font-size:13px}
+
+/* ===== v8: mudah dibaca dan disentuh (teks >= 12px, kontras >= 4.5:1, target >= 44px) ===== */
+:root[data-theme=light]{--muted:#6B6A66}
+.eyebrow,.section-kicker,.finance-caption,.overview-label,.timer-caption{letter-spacing:.01em}
+.filter-pill,.notes-filter,.timer-preset,.focus-mode,.fin-chip,.small-action,.empty-add-task,.seg button,.dl-btn,.nv-row button{min-height:44px}
+.filter-pill,.notes-filter,.timer-preset,.focus-mode,.fin-chip,.small-action,.empty-add-task,.dl-btn,.seg button{display:inline-flex;align-items:center;justify-content:center}
+.text-action{display:inline-flex!important;align-items:center;padding-block:15px!important;margin-block:-15px!important}
+.nv-row button{padding-block:11px;margin-block:-11px}
+.fin-back,.fin-month-switch button,.timer-reset,.timer-skip{min-width:44px;min-height:44px}
+.task-check,.note-pin,.note-delete,.task-card-actions button{position:relative}
+.task-check::before,.note-pin::before,.note-delete::before{content:"";position:absolute;inset:-11px;z-index:1}
+.task-card-actions button::before{content:"";position:absolute;inset:-8px;z-index:1}
+.set-switch::before{content:"";position:absolute;inset:-8px 0}

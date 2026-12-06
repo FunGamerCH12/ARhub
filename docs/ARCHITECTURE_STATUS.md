@@ -49,7 +49,7 @@ Unified search has been extended across:
 - Goals
 - Top priorities
 
-This is a search feature, not yet a canonical memory graph. It does not yet provide a complete relationship model, semantic retrieval, evidence ranking or source-backed AI responses.
+`www/records.js` provides a read-only projection of the same six data types into one record envelope, with integrity reporting (see `RECORD_CONTRACT.md`). It is covered by tests and is now the data source for unified search (`www/native.js`). Search results still open the source page; evidence citations and relationships are not implemented. This is a search feature, not yet a canonical memory graph. It does not yet provide a complete relationship model, semantic retrieval, evidence ranking or source-backed AI responses.
 
 ## 4. Native Android and release build
 
@@ -125,7 +125,7 @@ Do not add UI that implies these systems already exist.
 
 1. Complete and verify PR #3.
 2. Perform Android device tests for backup export/import and restore safety.
-3. Define canonical record contracts and stable identifiers.
+3. Define canonical record contracts and stable identifiers. (Contract documented and read-only projection added; stored identifiers for priority items and import-time shape validation remain open.)
 4. Add migrations and compatibility tests before changing existing data shapes.
 5. Implement cross-feature relationships and evidence-bearing retrieval.
 6. Add context assembly and uncertainty handling.

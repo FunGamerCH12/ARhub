@@ -35,6 +35,9 @@ Format mengikuti prinsip Keep a Changelog dan menggunakan Semantic Versioning.
 ## Unreleased
 
 ### Added
+- Modul `OrbitRecords` (`www/records.js`): proyeksi baca-saja dari tugas, catatan, transaksi, rutinitas, target, dan prioritas ke satu bentuk record dengan laporan integritas (ID hilang atau ganda, timestamp tidak valid). Belum dimuat aplikasi dan tidak mengubah data tersimpan.
+- `docs/RECORD_CONTRACT.md` mendokumentasikan bentuk data yang ada, termasuk ketidakkonsistenan format waktu dan field `id` pada target yang berisi teks identitas.
+- Pencarian terpadu kini membaca data lewat `OrbitRecords`, dengan hasil yang sama untuk keenam jenis data. Tanggal tugas dan kategori transaksi ikut bisa dicari.
 - Orbit Data Core v1 sebagai pintu penyimpanan bersama untuk modul utama, dengan format dan schema version eksplisit.
 - Jurnal pemulihan sebelum restore, rollback saat penulisan gagal, dan pemulihan jurnal saat aplikasi dibuka kembali.
 - Backup manual format v2 dengan checksum SHA-256, impor/ekspor file JSON, dan kompatibilitas pemulihan format v1.
@@ -54,6 +57,10 @@ Format mengikuti prinsip Keep a Changelog dan menggunakan Semantic Versioning.
 
 ### Changed
 - README diperbarui dengan tautan unduhan APK langsung tanpa ZIP.
+- Teks antarmuka tidak lebih kecil dari 12px (87 deklarasi `font-size` di bawah 12px dinaikkan).
+- Warna teks sekunder tema terang diperkuat agar kontrasnya minimal 4,5:1.
+- Tombol berbentuk kapsul, pil filter, tautan teks, dan sakelar kini punya area sentuh sekitar 44px. Area tambahan pada checkbox tugas dan tombol aksi kartu baru terverifikasi sebagian.
+- Halaman Lainnya tidak lagi menampilkan dua tile "Segera hadir" (Kelompok dan Mini Game) yang belum punya fitur, dan teksnya tidak lagi menyebut pelajar.
 
 
 ### Fixed

@@ -90,9 +90,17 @@ ARhub/
 ├── www/
 │   ├── index.html     # Struktur aplikasi
 │   ├── app.js         # Logika utama
+│   ├── data-core.js   # Kontrak penyimpanan, backup, dan pemulihan
+│   ├── records.js     # Proyeksi record kanonik (baca-saja, belum dipakai UI)
 │   ├── daily.js       # Fitur aktivitas harian
 │   ├── routine.js     # Pengelolaan rutinitas
-│   └── theme.css      # Tampilan aplikasi
+│   ├── native.js      # Aksi cepat, pencarian, integrasi Android
+│   ├── i18n.js        # Bahasa dan tema
+│   ├── style.css      # Gaya dasar
+│   └── theme.css      # Tema dan penyesuaian tampilan
+├── android-native/    # Sumber Java plugin Android
+├── docs/              # Visi, arsitektur, roadmap, kontrak data
+├── tests/             # Tes regresi
 ├── LICENSE            # Lisensi MIT
 ├── THIRD_PARTY_NOTICES.md # Notifikasi lisensi komponen pihak ketiga
 ├── CONTRIBUTING.md    # Panduan kontribusi
