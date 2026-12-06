@@ -107,6 +107,7 @@ A newer Orbit version must not silently discard fields it does not understand. I
 - Browser storage can be cleared by uninstalling the app, clearing app data, or browser/site-data cleanup. A local snapshot is not a substitute for an external backup.
 - Manual JSON backups are not encrypted.
 - Google Drive OAuth, encrypted cloud backup, retention policy, and key recovery are not implemented yet.
+- `RECORD_CONTRACT.md` documents how current records map to a canonical envelope (read-only, no migration).
 - Data Core currently versions the adapter and data contract; a full canonical record model and cross-key transaction engine remain future work.
 - Device-level restore, low-storage, abrupt process termination, and WebView-specific download behavior still require real Android testing.
 

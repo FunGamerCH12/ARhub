@@ -20,7 +20,7 @@ This roadmap is the implementation record, not a promise that every planned capa
 | 1 | Data Core foundation | Implemented: version metadata, shared adapter, restore journal, fail-closed recovery |
 | 2 | Local backup and portability | Implemented: JSON v2, SHA-256 integrity check, v1 import compatibility, file import/export |
 | 3 | Google Drive backup | Not implemented; OAuth client and Android authorization flow must be configured |
-| 4 | Unified Memory | Partial: cross-feature search covers tasks, notes, transactions, routines, goals, and priorities |
+| 4 | Unified Memory | Partial: cross-feature search covers tasks, notes, transactions, routines, goals, and priorities. A read-only canonical record projection and its contract (`RECORD_CONTRACT.md`) exist and feed unified search; evidence citations and relationships are not implemented |
 | 5 | Context and Evidence Engine | Not implemented |
 | 6 | Adaptive Local AI | Not implemented; runtime and optional model packages require device testing |
 | 7 | Personal Companion | Not implemented |
@@ -80,7 +80,7 @@ Implementation prerequisites:
 
 Current cross-feature search is only the first step. A real unified memory layer still needs:
 
-- A documented canonical record contract.
+- A documented canonical record contract. (Documented for current data in `RECORD_CONTRACT.md`; not yet enforced on import and not yet persisted.)
 - Stable record IDs and typed records.
 - Relationships between notes, tasks, projects, routines, goals, and finance records.
 - Source metadata and timestamps.
