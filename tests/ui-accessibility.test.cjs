@@ -1,0 +1,70 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.join(__dirname, "..");
+const html = fs.readFileSync(path.join(root, "www/index.html"), "utf8");
+const theme = fs.readFileSync(path.join(root, "www/theme.css"), "utf8");
+const app = fs.readFileSync(path.join(root, "www/app.js"), "utf8");
+
+test("mobile viewport keeps user zoom enabled", () => {
+  const viewport = html.match(/<meta name="viewport"\s+content="([^"]+)"/s);
+  assert.ok(viewport, "viewport meta tag must exist");
+  assert.match(viewport[1], /width=device-width/);
+  assert.match(viewport[1], /viewport-fit=cover/);
+  assert.doesNotMatch(viewport[1], /maximum-scale|user-scalable\s*=\s*no/i);
+});
+
+test("all eight Orbit pages remain available", () => {
+  const ids = [...html.matchAll(/<div class="page[^"]*" id="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(ids, ["home", "tasks", "focus", "notes", "more", "settings", "routine", "finance"]);
+});
+
+test("primary tabs have explicit button semantics and visible labels", () => {
+  const nav = html.match(/<nav class="tab-bar"[\s\S]*?<\/nav>/);
+  assert.ok(nav, "primary tab bar must exist");
+  const buttons = [...nav[0].matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)];
+  assert.equal(buttons.length, 5);
+  for (const [, attrs, content] of buttons) {
+    assert.match(attrs, /type="button"/);
+    assert.match(attrs, /data-page="/);
+    assert.match(content, /<span>[^<]+<\/span>/);
+    assert.match(content, /<svg[^>]*aria-hidden="true"/);
+  }
+});
+
+test("search and backup fields expose accessible names", () => {
+  assert.match(html, /id="task-search-input"[^>]*aria-label="Cari tugas atau mata pelajaran"/);
+  assert.match(html, /id="notes-search"[^>]*aria-label="Cari catatan"/);
+  assert.match(html, /id="backup-text"[^>]*aria-label="Isi cadangan JSON"/);
+});
+
+test("all interactive static buttons declare a type", () => {
+  const buttons = [...html.matchAll(/<button\b([^>]*)>/g)];
+  for (const [, attrs] of buttons) assert.match(attrs, /\btype="(?:button|submit|reset)"/);
+});
+
+test("navigation moves focus to the destination heading", () => {
+  assert.match(app, /pageHeading\.setAttribute\("tabindex", "-1"\)/);
+  assert.match(app, /pageHeading\.focus\(\{ preventScroll: true \}\)/);
+});
+
+test("modal focus is trapped and returned to its opener", () => {
+  assert.match(app, /function initializeModalFocusManagement\(\)/);
+  assert.match(app, /event\.key !== "Tab"/);
+  assert.match(app, /opener\.focus\(\{ preventScroll: true \}\)/);
+  assert.match(app, /initializeModalFocusManagement\(\);/);
+});
+
+test("monochrome themes retain contrast tokens and accessible touch sizing", () => {
+  assert.match(theme, /--accent:\s*#F5F5F7/i);
+  assert.match(theme, /--accent:\s*#17171A/i);
+  assert.match(theme, /--muted:\s*#A0A0A8/i);
+  assert.match(theme, /--muted:\s*#66666E/i);
+  assert.match(theme, /min-height:\s*48px/);
+  assert.match(theme, /:focus-visible/);
+  assert.match(theme, /prefers-reduced-motion:\s*reduce/);
+  assert.doesNotMatch(theme, /@import\s+url\(/i);
+  assert.doesNotMatch(theme, /linear-gradient|radial-gradient/i);
+});
