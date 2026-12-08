@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { project, projectSnapshot, SPECS } = require("../www/records.js");
+const { project, projectSnapshot, migratePriorities, nextPriorityId, SPECS } = require("../www/records.js");
 
 // Fixtures follow the shapes written by www/app.js, www/routine.js and www/daily.js.
 const fixture = () => ({
@@ -96,4 +96,99 @@ test("teks transaksi memuat kategori agar tetap bisa dicari saat catatan terisi"
   const tx = project(reader(fixture())).records.find(r => r.type === "transaction");
   assert.equal(tx.title, "Makan siang");
   assert.equal(tx.text, "food · expense · 15000 · 2026-12-02");
+});
+
+
+const priorityFixture = () => ({ d: "2026-12-05", note: "tetap", items: [{ t: "A", done: false }, { t: "B", done: true, extra: "simpan" }] });
+
+test("migrasi prioritas menambah ID dan penghitung tanpa mengubah field lama", () => {
+  const input = priorityFixture();
+  const before = JSON.stringify(input);
+  const result = migratePriorities(input);
+  assert.equal(result.changed, true);
+  assert.equal(JSON.stringify(input), before, "masukan tidak boleh berubah");
+  assert.deepEqual(result.value, {
+    d: "2026-12-05", note: "tetap", nextId: 2,
+    items: [
+      { t: "A", done: false, id: "pri-2026-12-05-0" },
+      { t: "B", done: true, extra: "simpan", id: "pri-2026-12-05-1" }
+    ]
+  });
+});
+
+test("migrasi idempoten dan tidak menulis ulang data yang sudah lengkap", () => {
+  const once = migratePriorities(priorityFixture()).value;
+  const twice = migratePriorities(once);
+  assert.equal(twice.changed, false);
+  assert.equal(twice.value, once);
+});
+
+test("migrasi menjaga ID lama, duplikat, nilai angka, entri non-objek, dan field tambahan", () => {
+  const input = {
+    d: "2026-12-05",
+    items: [
+      { id: "pri-2026-12-05-0", t: "ada" },
+      { t: "baru" },
+      { id: "pri-2026-12-05-0", t: "ganda" },
+      { id: 9, t: "angka" },
+      null,
+      "teks"
+    ]
+  };
+  const result = migratePriorities(input).value;
+  assert.deepEqual(result.items.map(x => x && typeof x === "object" ? x.id : x),
+    ["pri-2026-12-05-0", "pri-2026-12-05-1", "pri-2026-12-05-0", 9, null, "teks"]);
+  assert.equal(result.nextId, 2);
+});
+
+test("migrasi dilewati untuk struktur atau tanggal yang tidak dikenal", () => {
+  for (const bad of [null, [], { d: "2026-12-05" }, { d: "2026-02-31", items: [{ t: "x" }] }, { d: "kemarin", items: [{ t: "x" }] }, { items: [{ t: "x" }] }]) {
+    const result = migratePriorities(bad);
+    assert.equal(result.changed, false);
+    assert.equal(result.value, bad);
+  }
+});
+
+test("penghitung monotonik mencegah ID yang sudah dihapus dipakai ulang", () => {
+  const day = "2026-12-05";
+  assert.equal(nextPriorityId(day, [], 3), "pri-2026-12-05-3");
+  assert.equal(nextPriorityId(day, [{ id: "pri-2026-12-05-8" }], 3), "pri-2026-12-05-9");
+  const afterDelete = { d: day, items: [], nextId: 9 };
+  assert.equal(nextPriorityId(day, afterDelete.items, afterDelete.nextId), "pri-2026-12-05-9");
+});
+
+test("migrasi memulai penghitung setelah ID tertinggi yang masih tersimpan", () => {
+  const input = { d: "2026-12-05", items: [{ id: "pri-2026-12-05-0" }, { id: "pri-2026-12-05-4" }, { t: "baru" }] };
+  const result = migratePriorities(input).value;
+  assert.equal(result.items[2].id, "pri-2026-12-05-5");
+  assert.equal(result.nextId, 6);
+});
+
+test("penulisan gagal tidak mengubah nilai tersimpan; percobaan ulang migrasi aman", () => {
+  let stored = JSON.stringify(priorityFixture());
+  let failNext = true;
+  const run = () => {
+    const migration = migratePriorities(JSON.parse(stored));
+    if (!migration.changed) return "tidak-ada-perubahan";
+    if (failNext) { failNext = false; return "gagal"; }
+    stored = JSON.stringify(migration.value);
+    return "tertulis";
+  };
+  const original = stored;
+  assert.equal(run(), "gagal");
+  assert.equal(stored, original);
+  assert.equal(run(), "tertulis");
+  const migrated = stored;
+  assert.equal(run(), "tidak-ada-perubahan");
+  assert.equal(stored, migrated);
+});
+
+test("proyeksi memakai ID prioritas tersimpan dan menandainya stabil", () => {
+  const migrated = migratePriorities(priorityFixture()).value;
+  const { records, issues } = project(reader({ "schoolhub.top3": migrated }));
+  assert.deepEqual(issues, []);
+  assert.deepEqual(records.map(record => [record.ref, record.stable]), [
+    ["priority:pri-2026-12-05-0", true],
+    ["priority:pri-2026-12-05-1", true]
+  ]);
 });
