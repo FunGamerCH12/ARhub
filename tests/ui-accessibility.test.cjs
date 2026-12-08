@@ -68,3 +68,30 @@ test("monochrome themes retain contrast tokens and accessible touch sizing", () 
   assert.doesNotMatch(theme, /@import\s+url\(/i);
   assert.doesNotMatch(theme, /linear-gradient|radial-gradient/i);
 });
+
+
+test("home shortcuts are compact, labeled, and wired to real actions", () => {
+  const home = html.match(/<div class="page active" id="home">[\\s\\S]*?<\\/div>\\s*<div class="page tasks-page"/);
+  assert.ok(home, "home page markup must exist");
+  for (const action of ["finance", "task", "focus", "search"]) {
+    assert.match(home[0], new RegExp('data-home-shortcut="' + action + '"'));
+  }
+  assert.match(theme, /#home \.quick-grid[\\s\\S]*?repeat\\(4, minmax\\(0, 1fr\\)\\)/);
+  assert.match(theme, /#home \.quick-icon svg[\\s\\S]*?stroke-width: 1\\.7/);
+  assert.match(app, /homeShortcuts\.addEventListener\("click"/);
+  assert.match(app, /open-fin-form/);
+  assert.match(app, /open-task-form/);
+  assert.match(app, /task-search-input.*focus/);
+});
+
+test("completed tasks show Selesai instead of an overdue deadline", () => {
+  assert.match(app, /const deadline = task\.completed \? "Selesai"/);
+  assert.match(app, /const dueClass = task\.completed \? ""/);
+  assert.match(app, /task\.completed[\\s\\S]*?Selesai/);
+});
+
+test("WebView search inputs remain transparent inside a single search surface", () => {
+  assert.match(theme, /input\[type="search"\][\\s\\S]*?background: transparent !important/);
+  assert.match(theme, /min-height: 0/);
+  assert.match(theme, /-webkit-appearance: none/);
+});
