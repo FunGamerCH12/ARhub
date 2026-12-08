@@ -125,7 +125,7 @@ Do not add UI that implies these systems already exist.
 
 1. Complete and verify PR #3.
 2. Perform Android device tests for backup export/import and restore safety.
-3. Define canonical record contracts and stable identifiers. (Contract documented and read-only projection added; stored identifiers for priority items and import-time shape validation remain open.)
+3. Define canonical record contracts and stable identifiers. (Contract documented; priority items receive stored IDs and a monotonic allocation counter through an additive start-up migration. Import-time shape validation remains open.)
 4. Add migrations and compatibility tests before changing existing data shapes.
 5. Implement cross-feature relationships and evidence-bearing retrieval.
 6. Add context assembly and uncertainty handling.
