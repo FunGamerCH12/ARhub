@@ -87,9 +87,18 @@ function goalRow(g, today) {
     n >= 90 ? h("button", { type: "button", className: "dl-btn primary", textContent: L("Mulai target baru", "Start a new goal"), onclick: () => { if (removeSafe("schoolhub.goal")) render(); } }) : "");
 }
 
-function priorities(items, today) {
+/* Migrate before the first render. One Data Core write stores IDs and counter together. */
+(function migratePriorityIds() {
+  if (!window.OrbitRecords) return;
+  const migration = OrbitRecords.migratePriorities(ls("top3", null));
+  if (migration.changed) sv("top3", migration.value);
+})();
+
+function priorities(items, today, initialNextId, previousValue) {
+  let nextId = Number.isSafeInteger(initialNextId) && initialNextId >= 0 ? initialNextId : 0;
+  const previous = previousValue && typeof previousValue === "object" && !Array.isArray(previousValue) ? previousValue : {};
   const save = refocus => {
-    if (!sv("top3", { d: today, items })) { saveError(); return; }
+    if (!sv("top3", { ...previous, d: today, items, nextId })) return;
     render();
     if (refocus) setTimeout(() => { const i = card.querySelector(".dl-add input"); if (i) i.focus(); }, 30);
   };
@@ -110,7 +119,16 @@ function priorities(items, today) {
       h("span", { textContent: items.length ? doneN + "/" + items.length : "" })),
     list);
   if (items.length < 3) {
-    const add = () => { const v = inp.value.trim(); if (v) { items.push({ t: v, done: false }); save(true); } };
+    const add = () => {
+      const v = inp.value.trim();
+      if (!v) return;
+      const id = window.OrbitRecords ? OrbitRecords.nextPriorityId(today, items, nextId) : null;
+      if (!id) { saveError(); return; }
+      const number = Number(id.slice(id.lastIndexOf("-") + 1));
+      items.push({ id, t: v, done: false });
+      nextId = number + 1;
+      save(true);
+    };
     const inp = h("input", { maxLength: 80, placeholder: L("Tambah prioritas", "Add a priority"), onkeydown: e => { if (e.key === "Enter") add(); } });
     const btn = h("button", { type: "button", className: "dl-icon dl-plus", onclick: add });
     btn.setAttribute("aria-label", L("Tambah", "Add"));
@@ -125,7 +143,7 @@ function render() {
   const items = t3.d === today && Array.isArray(t3.items) ? t3.items : [];
   card.replaceChildren();
   card.append(!g || editing ? goalForm(g) : goalRow(g, today));
-  if (g && !editing) card.append(priorities(items, today));
+  if (g && !editing) card.append(priorities(items, today, t3.nextId, t3));
 }
 
 function renderSet() {

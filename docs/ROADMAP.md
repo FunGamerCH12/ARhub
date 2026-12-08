@@ -80,8 +80,8 @@ Implementation prerequisites:
 
 Current cross-feature search is only the first step. A real unified memory layer still needs:
 
-- A documented canonical record contract. (Documented for current data in `RECORD_CONTRACT.md`; not yet enforced on import and not yet persisted.)
-- Stable record IDs and typed records.
+- A documented canonical record contract. (Documented in `RECORD_CONTRACT.md`; priority IDs and their global monotonic allocator are persisted through an additive migration. Import-time enforcement is not implemented.)
+- Stable record IDs and typed records. (Tasks, notes, transactions, routines and migrated priority items have stored IDs; the goal is a singleton.)
 - Relationships between notes, tasks, projects, routines, goals, and finance records.
 - Source metadata and timestamps.
 - User-controlled correction, deletion, and retention.

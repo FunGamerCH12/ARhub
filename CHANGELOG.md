@@ -37,6 +37,7 @@ Format mengikuti prinsip Keep a Changelog dan menggunakan Semantic Versioning.
 ### Added
 - Modul `OrbitRecords` (`www/records.js`): proyeksi baca-saja dari tugas, catatan, transaksi, rutinitas, target, dan prioritas ke satu bentuk record dengan laporan integritas (ID hilang atau ganda, timestamp tidak valid). Belum dimuat aplikasi dan tidak mengubah data tersimpan.
 - `docs/RECORD_CONTRACT.md` mendokumentasikan bentuk data yang ada, termasuk ketidakkonsistenan format waktu dan field `id` pada target yang berisi teks identitas.
+- ID prioritas harian kini dimigrasikan secara idempoten dan memakai penghitung monotonik global tersimpan agar ID baru tidak digunakan ulang setelah penghapusan atau pergantian hari.
 - Pencarian terpadu kini membaca data lewat `OrbitRecords`, dengan hasil yang sama untuk keenam jenis data. Tanggal tugas dan kategori transaksi ikut bisa dicari.
 - Orbit Data Core v1 sebagai pintu penyimpanan bersama untuk modul utama, dengan format dan schema version eksplisit.
 - Jurnal pemulihan sebelum restore, rollback saat penulisan gagal, dan pemulihan jurnal saat aplikasi dibuka kembali.

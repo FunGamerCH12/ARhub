@@ -1,8 +1,9 @@
 /* Orbit Records
- * Read-only projection of the existing Orbit storage keys into one canonical
- * record envelope. It never writes, migrates or drops stored data: records that
+ * Read-only projection of existing Orbit storage keys into one canonical
+ * record envelope. Projection never writes or drops stored data: records that
  * break the contract are still projected and reported in `issues`.
- * See docs/RECORD_CONTRACT.md.
+ * The explicit priority migration helper returns an additive copy; its caller
+ * is responsible for persisting that value. See docs/RECORD_CONTRACT.md.
  */
 (function (root, factory) {
   const exported = factory();
@@ -44,12 +45,62 @@
      * a record ID. The goal is a singleton, so its record ID is fixed. */
     { key: "schoolhub.goal", type: "goal", single: "current", created: "start",
       title: r => r.title, body: r => r.id },
-    /* Priority items have no stored ID; they are addressed by day and position. */
+    /* Priority items receive durable, day-scoped IDs through an additive migration. */
     { key: "schoolhub.top3", type: "priority", nested: "items", day: "d",
       title: r => r.t, body: r => (r.done ? "selesai" : "") }
   ];
 
   const isObject = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  const idOf = row => (isObject(row) && (typeof row.id === "string" && row.id !== "" || typeof row.id === "number" && Number.isFinite(row.id)) ? String(row.id) : null);
+  const priorityId = (day, n) => `pri-${day}-${n}`;
+  const validDay = day => typeof day === "string" && DATE_ONLY.test(day) && stamp(day).value === day;
+  const priorityNumber = (id, day) => {
+    if (typeof id !== "string") return null;
+    const match = id.match(new RegExp(`^pri-${day}-(0|[1-9]\\d*)$`));
+    if (!match) return null;
+    const n = Number(match[1]);
+    return Number.isSafeInteger(n) ? n : null;
+  };
+
+  function nextPriorityId(day, items, nextId) {
+    const rows = Array.isArray(items) ? items : [];
+    const used = new Set(rows.map(idOf).filter(id => id !== null));
+    let n = Number.isSafeInteger(nextId) && nextId >= 0 ? nextId : 0;
+    for (const row of rows) {
+      const existing = priorityNumber(idOf(row), day);
+      if (existing !== null) n = Math.max(n, existing + 1);
+    }
+    while (used.has(priorityId(day, n))) n += 1;
+    if (!Number.isSafeInteger(n)) throw new RangeError("ID prioritas habis.");
+    return priorityId(day, n);
+  }
+
+  /* Additive and idempotent. The persisted nextId counter prevents reuse after
+   * deletion; migration seeds it above every matching ID already in the list. */
+  function migratePriorities(value) {
+    if (!isObject(value) || !Array.isArray(value.items) || !validDay(value.d)) return { value, changed: false };
+    const items = value.items.slice();
+    const used = new Set(items.map(idOf).filter(id => id !== null));
+    let nextId = Number.isSafeInteger(value.nextId) && value.nextId >= 0 ? value.nextId : 0;
+    for (const item of items) {
+      const existing = priorityNumber(idOf(item), value.d);
+      if (existing !== null) nextId = Math.max(nextId, existing + 1);
+    }
+    let changed = false;
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      if (!isObject(item) || idOf(item) !== null) continue;
+      while (used.has(priorityId(value.d, nextId))) nextId += 1;
+      if (!Number.isSafeInteger(nextId)) throw new RangeError("ID prioritas habis.");
+      const id = priorityId(value.d, nextId);
+      items[i] = { ...item, id };
+      used.add(id);
+      nextId += 1;
+      changed = true;
+    }
+    if (value.nextId !== nextId) changed = true;
+    return changed ? { value: { ...value, items, nextId }, changed: true } : { value, changed: false };
+  }
 
   function project(read) {
     const records = [];
@@ -84,8 +135,13 @@
         if (spec.single) {
           id = spec.single;
         } else if (spec.nested) {
-          id = `${day || "unknown"}#${index}`;
-          stable = false;
+          const present = idOf(row);
+          if (present !== null) {
+            id = present;
+          } else {
+            id = `${day || "unknown"}#${index}`;
+            stable = false;
+          }
         } else {
           const raw = row[spec.id];
           if (typeof raw === "string" && raw !== "" || typeof raw === "number" && Number.isFinite(raw)) {
@@ -136,5 +192,5 @@
     return result;
   }
 
-  return { project, projectSnapshot, SPECS: SPECS.map(s => ({ key: s.key, type: s.type })) };
+  return { project, projectSnapshot, migratePriorities, nextPriorityId, SPECS: SPECS.map(s => ({ key: s.key, type: s.type })) };
 });
