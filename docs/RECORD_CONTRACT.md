@@ -2,9 +2,9 @@
 
 Last reviewed: 2026-12-05
 
-This document describes how Orbit's **existing** stored data maps to one canonical record envelope. It documents the shapes that the code writes today; it does not change them. No migration is performed and the Data Core schema version stays `1`.
+This document describes how Orbit's **existing** stored data maps to one canonical record envelope. The projection itself is read-only. An additive start-up migration adds priority item IDs and a monotonic allocator; the Data Core schema version stays `1`.
 
-The projection is implemented by `www/records.js` (`OrbitRecords`) and covered by `tests/records.test.cjs`. It is read-only. The unified search in `www/native.js` uses it; nothing else does yet. It is groundwork for cross-feature retrieval with evidence (Roadmap phase 4).
+The projection is implemented by `www/records.js` (`OrbitRecords.project`) and covered by `tests/records.test.cjs`. It remains read-only. The priority migration helper in the same module returns a new value for the caller to persist. The unified search in `www/native.js` uses the projection; nothing else does yet. It is groundwork for cross-feature retrieval with evidence (Roadmap phase 4).
 
 ## Canonical envelope
 
