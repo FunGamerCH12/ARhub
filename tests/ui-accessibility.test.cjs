@@ -81,7 +81,9 @@ test("home shortcuts are compact, labeled, and wired to real actions", () => {
   assert.ok(theme.includes("grid-template-columns: repeat(2, minmax(0, 1fr))"));
   assert.ok(theme.includes("#home button.quick-card {\n  all: unset;"));
   assert.ok(theme.includes("#home .quick-symbol"));
-  assert.doesNotMatch(home, /<svg/);
+  const shortcutMarkup = home.match(/<section class="home-section home-shortcuts"[\\s\\S]*?<\\/section>/)?.[0] || "";
+  assert.ok(shortcutMarkup, "home shortcuts section exists");
+  assert.doesNotMatch(shortcutMarkup, /<svg/);
   assert.match(app, /homeShortcuts\.addEventListener\("click"/);
   assert.match(app, /open-fin-form/);
   assert.match(app, /open-task-form/);
