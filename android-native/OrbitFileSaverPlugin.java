@@ -1,6 +1,7 @@
 package com.schoolhub.app;
 
 import android.content.ContentValues;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.MediaStore;
@@ -51,7 +52,31 @@ public class OrbitFileSaverPlugin extends Plugin {
 
             ContentValues complete = new ContentValues();
             complete.put(MediaStore.MediaColumns.IS_PENDING, 0);
-            getContext().getContentResolver().update(savedUri, complete, null, null);
+            int updated = getContext().getContentResolver().update(savedUri, complete, null, null);
+            if (updated != 1) throw new Exception("Android gagal menyelesaikan file di MediaStore.");
+
+            // Jangan resolve sukses hanya karena insert/write tidak melempar exception.
+            // Baca ulang metadata MediaStore dan cocokkan ukuran file yang benar-benar tersimpan.
+            String[] projection = {
+                    MediaStore.MediaColumns.DISPLAY_NAME,
+                    MediaStore.MediaColumns.SIZE,
+                    MediaStore.MediaColumns.IS_PENDING
+            };
+            try (Cursor cursor = getContext().getContentResolver().query(
+                    savedUri, projection, null, null, null)) {
+                if (cursor == null || !cursor.moveToFirst()) {
+                    throw new Exception("File tidak ditemukan saat verifikasi MediaStore.");
+                }
+                int nameColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME);
+                int sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.SIZE);
+                int pendingColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.IS_PENDING);
+                long expectedSize = content.getBytes(StandardCharsets.UTF_8).length;
+                if (!filename.equals(cursor.getString(nameColumn)) ||
+                        cursor.getLong(sizeColumn) != expectedSize ||
+                        cursor.getInt(pendingColumn) != 0) {
+                    throw new Exception("Ukuran atau status file tidak cocok setelah penyimpanan.");
+                }
+            }
 
             JSObject result = new JSObject();
             result.put("filename", filename);
