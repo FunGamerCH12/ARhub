@@ -1,75 +1,93 @@
 /* =====================================================
-   TEMA - token warna (gelap/terang), gaya datar & seragam
-   Semua warna di style.css kini merujuk token di bawah.
+   ORBIT — MONOCHROME SYSTEM
+   Native system typography, restrained surfaces, no external assets.
 ===================================================== */
-
 :root, :root[data-theme=dark] {
   color-scheme: dark;
-  --bg: #0E0E10;
-  --inset: #121214;
-  --card: #17171A;
-  --raised: #212125;
-  --raised-2: #2C2C31;
-  --text: #F2F2F3;
-  --text-2: #C4C4CA;
-  --muted: #8E8E93;
+  --bg: #09090B;
+  --inset: #111113;
+  --card: #18181B;
+  --raised: #222226;
+  --raised-2: #2D2D32;
+  --text: #F5F5F7;
+  --text-2: #C8C8CE;
+  --muted: #A0A0A8;
   --ink: 255 255 255;
-  --border: rgb(255 255 255 / .09);
-  --accent: #FF4F00;
-  --accent-2: #FF4F00;
-  --accent-rgb: 255 79 0;
-  --accent-ink: #FF8A57;
+  --border: rgb(255 255 255 / .10);
+  --accent: #F5F5F7;
+  --accent-2: #DCDCE1;
+  --accent-rgb: 245 245 247;
+  --accent-ink: #F5F5F7;
+  --on-accent: #111113;
+  --danger: #FF6961;
   --ink-mix: 100%;
   --surface: var(--card);
   --surface-2: var(--raised);
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 16px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
   --shadow: none;
-  --blur: 0px;
-  --font: -apple-system, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, Roboto, system-ui, sans-serif;
+  --blur: 16px;
+  --glass: rgb(24 24 27 / .88);
+  --glass-b: rgb(255 255 255 / .13);
+  --focus: #F5F5F7;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, Roboto, system-ui, sans-serif;
 }
 
 :root[data-theme=light] {
   color-scheme: light;
-  --bg: #F4F4F6;
-  --inset: #F1F1F4;
+  --bg: #F5F5F7;
+  --inset: #EBEBEF;
   --card: #FFFFFF;
-  --raised: #F0F0F3;
-  --raised-2: #E4E4E9;
-  --text: #111113;
-  --text-2: #3F3F46;
-  --muted: #6C6C72;
-  --ink: 17 17 19;
-  --border: rgb(17 17 19 / .1);
-  --accent-ink: #C93D00;
-  --ink-mix: 58%;
+  --raised: #F0F0F2;
+  --raised-2: #E4E4E8;
+  --text: #17171A;
+  --text-2: #44444A;
+  --muted: #66666E;
+  --ink: 23 23 26;
+  --border: rgb(23 23 26 / .10);
+  --accent: #17171A;
+  --accent-2: #29292D;
+  --accent-rgb: 23 23 26;
+  --accent-ink: #17171A;
+  --on-accent: #FFFFFF;
+  --danger: #C62828;
+  --ink-mix: 100%;
+  --surface: var(--card);
+  --surface-2: var(--raised);
+  --glass: rgb(255 255 255 / .90);
+  --glass-b: rgb(23 23 26 / .12);
+  --focus: #17171A;
 }
 
 * { box-shadow: none !important; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+html, body {
+  min-height: 100%;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--text);
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+button, input, select, textarea {
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+button { touch-action: manipulation; }
+.app-bg, .app-bg-grid, .app-bg-grain, .app-bg-vignette, .orb { display: none !important; }
+body.modal-open { overflow: hidden; }
 
-html, body { background: var(--bg); color: var(--text); }
-body { font-family: var(--font); letter-spacing: -.01em; }
-
-/* latar datar: tanpa orb, titik, atau kaca */
-.app-bg { background: var(--bg); }
-.app-bg-grid, .orb { display: none; }
-
-/* tombol berwarna: tanpa garis tepi */
-.fin-fab, .task-fab, .notes-fab, .primary-action, .form-submit,
-.set-btn.primary, .dialog-btn.confirm, .timer-main-button { border-color: transparent; }
-
-/* latar gelap di balik modal, lebih lembut pada mode terang */
-:root[data-theme=light] [class*="backdrop"] { background: rgb(20 20 26 / .42); }
-
-/* gradasi gelap di tepi bawah dihapus (tab bar sudah punya batas sendiri) */
-.app-bg-vignette { display: none; }
-
-/* progres: satu warna aksen */
-.rt-progress > span, .rt-progress-lg > span { background: var(--accent); }
-.rt-ring { --ringc: var(--accent); }
-
+/* Feature-specific home and 90-day target layout retained. */
 /* =====================================================
    HOME RINGKAS (sekitar satu layar)
 ===================================================== */
@@ -243,83 +261,255 @@ body { font-family: var(--font); letter-spacing: -.01em; }
 /* tab bar solid supaya konten di belakangnya tidak tembus pandang */
 .tab-bar { background: var(--card); border: 1px solid var(--border); }
 
-/* ===== v2: datar, tanpa glow, grain, gradient, atau pil melayang ===== */
-.app-bg,.app-bg-grid,.app-bg-vignette,.orb,.app::before,.app::after{display:none!important}
-.fin-fab,.form-submit,.primary-action,.dialog-btn.confirm,.set-btn.primary,.task-fab,.notes-fab,.timer-main-button,.focus-mode.active,.task-check.checked,.cal-day.is-selected,.set-switch:checked,.cycle-dots i.done,.fin-bar.active .fin-bar-slot i,.fin-track span,.finance-progress-fill,.focus-progress-fill,.focus-today-track span,.rt-progress>span,.tasks-progress-track span{background-color:var(--accent)!important;color:var(--bg)}
-.fin-track span[data-state=warn]{background-color:#E8A317!important}
-.fin-track span[data-state=over],.dialog-btn.confirm.danger{background-color:#D93636!important}
-.cal,.dialog,.finance-card,.focus-card,.fin-hero,.focus-timer-card,.focus-today-card,.more-card.featured,.note-card,.note-amber,.note-blue,.note-mint,.note-violet,.quick-card,.rt-home-card,.rt-streak-card,.stat-card,.task-card,.task-overview,.task-empty-state,.rt-celebrate{background-color:var(--card)!important;border:1px solid var(--border)!important}
-.focus-mark,.notes-mark,.subpage-mark,.profile-icon,.empty-icon,.fin-back,.cal-nav{background-color:var(--raised)!important;border:0!important;border-radius:10px!important}
-.empty-state,.task-empty-state{border:1px solid var(--border)!important;background:none!important}
-.tab-bar{left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;margin:0!important;transform:none!important;border-radius:0!important;border:0!important;border-top:1px solid var(--border)!important;background-color:var(--bg)!important;padding-bottom:env(safe-area-inset-bottom)!important}
-.tab,.tab.active{background:none!important;border-radius:0!important}
-.tab.active{color:var(--accent)!important}
-.tab::before,.tab::after{display:none!important}
-.greeting p{display:none}
+/* =====================================================
+   SHARED MONOCHROME COMPONENTS
+===================================================== */
+.section-kicker, .eyebrow, .fin-hero-label {
+  color: var(--muted);
+  font-weight: 600;
+  letter-spacing: .02em;
+  text-transform: none;
+}
+.page h1 {
+  color: var(--text);
+  font-size: clamp(28px, 7vw, 34px);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  font-weight: 700;
+}
+.page h2 { letter-spacing: -.02em; }
+.page p { line-height: 1.5; }
+#home .greeting p {
+  display: block;
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.page, .pages { min-width: 0; }
+.page { overscroll-behavior-y: contain; }
+.page.active { animation: none; }
 
-/* ===== v3: hitam putih, hangat, lembut (Notion di atas bahan Apple) ===== */
-:root,:root[data-theme=dark]{--bg:#191919;--inset:#1D1D1D;--card:#202020;--raised:#2B2B2B;--raised-2:#353535;--text:#F0EFED;--text-2:#CFCDC9;--muted:#9B9A97;--ink:255 255 255;--border:rgb(255 255 255 / .08);--accent:#F0EFED;--accent-2:#F0EFED;--accent-rgb:240 239 237;--accent-ink:#F0EFED;--radius-sm:12px;--radius-md:16px;--radius-lg:22px}
-:root[data-theme=light]{--bg:#FBFBFA;--inset:#F5F5F3;--card:#FFFFFF;--raised:#F1F1EF;--raised-2:#E7E7E4;--text:#1F1E1B;--text-2:#4A4843;--muted:#787774;--ink:55 53 47;--border:rgb(55 53 47 / .09);--accent:#1F1E1B;--accent-2:#1F1E1B;--accent-rgb:31 30 27;--accent-ink:#1F1E1B}
-.section-kicker,.eyebrow,.fin-hero-label{letter-spacing:.02em;text-transform:none;font-weight:600}
-.fin-back,.cal-nav,.focus-mark,.notes-mark,.subpage-mark,.profile-icon,.empty-icon{border-radius:999px!important}
-.tab.active{font-weight:600}
-.fin-flow-icon.in,.fin-flow-icon.out{background-color:var(--raised-2)!important;color:var(--text)!important}
-:root,:root[data-theme=dark]{--on-accent:#191919}
-:root[data-theme=light]{--on-accent:#FFFFFF}
-.dl-btn.primary{color:var(--on-accent)!important}
-.focus-go{background-color:var(--accent)!important}.focus-go,.focus-go svg{color:var(--on-accent)!important;fill:var(--on-accent)!important}
+.task-overview, .focus-timer-card, .fin-hero, .finance-card, .fin-card,
+.quick-card, .focus-card, .focus-today-card, .rt-streak-card,
+.dialog, .cal, .more-card, .note-card, .task-card, .stat-card,
+.task-empty-state, .empty-state, .rt-home-card, .finance-compact, .home-card, .dl {
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 18px !important;
+}
+.note-card, .note-amber, .note-blue, .note-mint, .note-violet {
+  background: var(--card) !important;
+  border-color: var(--border) !important;
+}
+.note-card::before, .note-card::after { display: none !important; }
 
-/* ===== v4: liquid glass di tab bar dan dialog, bentuk lebih lembut ===== */
-:root,:root[data-theme=dark]{--glass:rgb(38 38 38 / .55);--glass-b:rgb(255 255 255 / .14);--radius-sm:14px;--radius-md:20px;--radius-lg:26px}
-:root[data-theme=light]{--glass:rgb(255 255 255 / .62);--glass-b:rgb(255 255 255 / .75)}
-.tab-bar{position:fixed!important;left:14px!important;right:14px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:auto!important;margin:0!important;padding:6px!important;gap:2px;border:1px solid var(--glass-b)!important;border-radius:32px!important;background-color:var(--glass)!important;backdrop-filter:blur(22px) saturate(1.8)!important;-webkit-backdrop-filter:blur(22px) saturate(1.8)!important;box-shadow:inset 0 1px 0 rgb(255 255 255 / .22),0 12px 32px rgb(0 0 0 / .2)!important}
-.tab,.tab.active{border-radius:24px!important;transition:background-color .25s ease,transform .15s ease}
-.tab.active{background-color:rgb(var(--ink) / .12)!important;color:var(--text)!important}
-.tab:active{transform:scale(.94)}
-.dialog{background-color:var(--glass)!important;border:1px solid var(--glass-b)!important;backdrop-filter:blur(28px) saturate(1.8)!important;-webkit-backdrop-filter:blur(28px) saturate(1.8)!important;box-shadow:inset 0 1px 0 rgb(255 255 255 / .2),0 20px 50px rgb(0 0 0 / .25)!important}
-.cal,.dialog,.finance-card,.focus-card,.fin-hero,.focus-timer-card,.focus-today-card,.more-card.featured,.note-card,.note-amber,.note-blue,.note-mint,.note-violet,.quick-card,.rt-home-card,.rt-streak-card,.stat-card,.task-card,.task-overview,.task-empty-state,.rt-celebrate,.empty-state{border-radius:24px!important;border-color:rgb(var(--ink) / .06)!important}
-:root[data-theme=light] .fin-hero,:root[data-theme=light] .finance-card,:root[data-theme=light] .focus-card,:root[data-theme=light] .stat-card,:root[data-theme=light] .task-card,:root[data-theme=light] .quick-card,:root[data-theme=light] .note-card,:root[data-theme=light] .rt-home-card{box-shadow:0 1px 2px rgb(31 30 27 / .04),0 10px 28px rgb(31 30 27 / .06)!important}
-.form-submit,.primary-action,.dialog-btn,.set-btn,.dl-btn,.fin-chip,.fin-fab,.task-fab,.notes-fab,.timer-main-button,.focus-go{border-radius:999px!important}
-input:not([type=checkbox]):not([type=radio]),select,textarea{border-radius:14px}
-.seg,.seg button{border-radius:14px}
+.more-icon, .focus-mark, .notes-mark, .subpage-mark, .profile-icon, .empty-icon,
+.fin-back, .cal-nav, .fin-flow-icon.in, .fin-flow-icon.out {
+  color: var(--text-2) !important;
+  background: var(--raised) !important;
+  border: 1px solid var(--border) !important;
+}
+.more-icon { --c: var(--text-2) !important; }
+.task-subject-icon, .fin-cat-option i, .rt-sum-row > i,
+.fin-bars, .fin-cats, .rt-cel-ico {
+  filter: grayscale(1);
+}
+.rt-home-streak.lit { color: var(--text-2) !important; }
+.rt-home-streak.lit b { color: var(--text) !important; }
+.rt-sum-row > i { --c: var(--text-2) !important; background: var(--raised) !important; }
+.rt-cel-ico { color: var(--text-2) !important; background: var(--raised) !important; animation: none !important; }
+.rt-celebrate {
+  color: var(--text);
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+}
+.hm.ok { background: var(--text-2) !important; }
+.hm.miss { background: var(--raised-2) !important; }
+.hm.rest { background: var(--raised) !important; opacity: 1; }
+.rt-heatmap .hm.none { border-color: var(--border); }
 
-/* ===== v6: terasa native ===== */
-.page.active{animation:nv-pg .28s cubic-bezier(.2,.8,.2,1)}
-@keyframes nv-pg{from{opacity:0;transform:translateY(8px)}}
-button,.tab{-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background-color .2s ease,opacity .2s ease}
-button:active,.tab:active{transform:scale(.96)}
-.task-check.checked{animation:nv-pop .3s ease}
-@keyframes nv-pop{50%{transform:scale(1.25)}}
-#task-modal,#note-modal,#fin-modal,#fin-budget-modal,#rt-modal{align-items:flex-end!important;place-items:end stretch!important}
-#task-modal>*,#note-modal>*,#fin-modal>*,#fin-budget-modal>*,#rt-modal>*{width:100%!important;max-width:none!important;margin:0!important;border-radius:28px 28px 0 0!important;padding-bottom:calc(20px + env(safe-area-inset-bottom))!important;animation:nv-sheet .34s cubic-bezier(.2,.9,.3,1)}
-@keyframes nv-sheet{from{transform:translateY(100%)}}
-.nv-q{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 16px}
-.nv-q button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border:1px solid var(--border);border-radius:20px;background:var(--card);color:var(--text);font:inherit;font-size:12px;font-weight:600}
-.nv-q svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nv-toast{position:fixed;left:16px;right:16px;bottom:calc(154px + env(safe-area-inset-bottom));z-index:130;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border:1px solid var(--glass-b);border-radius:22px;background:var(--glass);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);animation:nv-pg .25s ease}
-.nv-toast button{background:none;border:0;color:var(--text);font:inherit;font-weight:700}
-.nv-search{position:fixed;inset:0;z-index:98;background:rgb(0 0 0 / .4);display:flex;align-items:flex-end}
-.nv-sheet{width:100%;max-height:85%;overflow:auto;background:var(--bg);border-radius:28px 28px 0 0;padding:16px;animation:nv-sheet .34s cubic-bezier(.2,.9,.3,1)}
-.nv-bar{display:flex;gap:8px;align-items:center}
-.nv-bar input{flex:1;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font:inherit}
-.nv-bar button,.nv-row button{background:none;border:0;color:var(--muted);font:inherit}
-.nv-res button{display:block;width:100%;text-align:left;padding:12px 4px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);font:inherit}
-.nv-res small,.nv-note{display:block;color:var(--muted);font-size:13px}
-.nv-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#task-modal,#note-modal,#fin-modal,#fin-budget-modal,#rt-modal{padding:0!important}
-.nv-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.nv-chips button{padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--text);font:inherit;font-size:13px}
+.fin-fab, .task-fab, .notes-fab, .primary-action, .form-submit,
+.set-btn.primary, .dialog-btn.confirm, .timer-main-button,
+.focus-go, .focus-mode.active, .task-check.checked, .cal-day.is-selected,
+.set-switch:checked, .cycle-dots i.done, .fin-bar.active .fin-bar-slot i,
+.fin-track span, .finance-progress-fill, .focus-progress-fill,
+.focus-today-track span, .rt-progress > span, .rt-progress-lg > span,
+.tasks-progress-track span, .dl-btn.primary, .dl-bar u {
+  background: var(--accent) !important;
+  color: var(--on-accent) !important;
+}
+.fin-track span[data-state=warn] { background: var(--text-2) !important; }
+.fin-track span[data-state=over], .dialog-btn.confirm.danger,
+.rt-delete { background: var(--danger) !important; color: #FFFFFF !important; }
+.dialog-btn.danger, .dl-btn.danger { color: var(--danger) !important; }
+.focus-go svg { color: var(--on-accent) !important; fill: var(--on-accent) !important; }
+.focus-mode.active { border-color: transparent !important; }
+.fin-flow-icon.in, .fin-flow-icon.out { color: var(--text-2) !important; }
+.finance-pct, .dl-plus, .rt-focus-hint small { color: var(--text-2) !important; }
+.rt-focus-hint {
+  background: var(--raised) !important;
+  border-color: var(--border) !important;
+}
+.rt-focus-hint > svg { color: var(--text-2) !important; }
+.fin-cat-option, .fin-cat-option.selected { --c: var(--text-2) !important; }
+.fin-cat-option.selected { border-color: var(--text-2) !important; }
 
-/* ===== v8: mudah dibaca dan disentuh (teks >= 12px, kontras >= 4.5:1, target >= 44px) ===== */
-:root[data-theme=light]{--muted:#6B6A66}
-.eyebrow,.section-kicker,.finance-caption,.overview-label,.timer-caption{letter-spacing:.01em}
-.filter-pill,.notes-filter,.timer-preset,.focus-mode,.fin-chip,.small-action,.empty-add-task,.seg button,.dl-btn,.nv-row button{min-height:44px}
-.filter-pill,.notes-filter,.timer-preset,.focus-mode,.fin-chip,.small-action,.empty-add-task,.dl-btn,.seg button{display:inline-flex;align-items:center;justify-content:center}
-.text-action{display:inline-flex!important;align-items:center;padding-block:15px!important;margin-block:-15px!important}
-.nv-row button{padding-block:11px;margin-block:-11px}
-.fin-back,.fin-month-switch button,.timer-reset,.timer-skip{min-width:44px;min-height:44px}
-.task-check,.note-pin,.note-delete,.task-card-actions button{position:relative}
-.task-check::before,.note-pin::before,.note-delete::before{content:"";position:absolute;inset:-11px;z-index:1}
-.task-card-actions button::before{content:"";position:absolute;inset:-8px;z-index:1}
-.set-switch::before{content:"";position:absolute;inset:-8px 0}
+/* The tab bar is the only intentionally translucent surface. */
+.tab-bar {
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+  width: calc(100% - 24px) !important;
+  max-width: 456px !important;
+  min-height: 64px;
+  margin: 0 !important;
+  padding: 6px !important;
+  gap: 3px;
+  transform: translateX(-50%) !important;
+  border: 1px solid var(--glass-b) !important;
+  border-radius: 24px !important;
+  background: var(--glass) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  backdrop-filter: blur(16px) saturate(1.15);
+}
+.tab, .tab.active {
+  min-width: 44px;
+  min-height: 50px;
+  border-radius: 17px !important;
+  background: transparent !important;
+  color: var(--muted);
+  transition: background-color .18s ease, color .18s ease, opacity .12s ease;
+}
+.tab.active {
+  color: var(--text) !important;
+  background: rgb(var(--ink) / .10) !important;
+  font-weight: 650;
+}
+.tab svg { width: 21px; height: 21px; }
+.tab:active { opacity: .72; transform: none !important; }
+
+/* Touch targets and form controls. */
+.filter-pill, .notes-filter, .timer-preset, .focus-mode, .fin-chip,
+.small-action, .empty-add-task, .set-btn, .dl-btn, .rt-day-presets button,
+.nv-chips button, .seg button, .cal-quick button {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.filter-pill, .notes-filter, .timer-preset, .focus-mode, .fin-chip,
+.small-action, .empty-add-task, .set-btn, .dl-btn, .seg button,
+.cal-quick button, .rt-day-presets button, .nv-chips button {
+  padding-inline: 14px;
+  border-radius: 13px;
+}
+.text-action {
+  min-height: 44px;
+  padding: 8px 6px;
+  margin: 0;
+  display: inline-flex !important;
+  align-items: center;
+}
+.home-label .text-action {
+  min-height: 44px;
+  padding: 6px;
+  margin: 0;
+}
+.fin-back, .fin-month-switch button, .timer-reset, .timer-skip, .cal-nav,
+.modal-close {
+  min-width: 48px;
+  min-height: 48px;
+}
+.task-fab, .notes-fab, .fin-fab {
+  min-width: 48px;
+  min-height: 48px;
+}
+input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
+select, textarea {
+  min-height: 48px;
+  font-size: 16px;
+  color: var(--text);
+  background-color: var(--inset);
+  border-color: var(--border);
+}
+textarea { line-height: 1.5; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+.set-switch { min-width: 48px; min-height: 32px; }
+.task-check, .note-pin, .note-delete, .task-card-actions button { position: relative; }
+.task-check::before, .note-pin::before, .note-delete::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  z-index: 1;
+}
+.task-card-actions button::before { content: ""; position: absolute; inset: -8px; z-index: 1; }
+
+/* Sheets and dialogs: solid foreground, soft scrim, no ornamental blur. */
+.task-modal-backdrop, .note-modal-backdrop, .fin-modal-backdrop,
+.cal-backdrop {
+  align-items: flex-end !important;
+  justify-content: center !important;
+  padding: 0 12px env(safe-area-inset-bottom) !important;
+  background: rgb(0 0 0 / .58) !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+#task-modal > *, #note-modal > *, #fin-modal > *,
+#fin-budget-modal > *, #rt-modal > *, #cal-picker > * {
+  width: min(100%, 520px) !important;
+  max-width: 520px !important;
+  max-height: 88dvh;
+  margin: 0 auto !important;
+  border: 1px solid var(--border) !important;
+  border-bottom: 0 !important;
+  border-radius: 24px 24px 0 0 !important;
+  background: var(--card) !important;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom)) !important;
+}
+#app-dialog {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 20px !important;
+  background: rgb(0 0 0 / .58) !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+#app-dialog .dialog {
+  width: min(100%, 420px) !important;
+  max-height: 86dvh;
+  border: 1px solid var(--border) !important;
+  border-radius: 22px !important;
+  background: var(--card) !important;
+  padding-bottom: 20px;
+}
+.nv-sheet { background: var(--card) !important; border: 1px solid var(--border); }
+.nv-toast, .rt-toast {
+  color: var(--text);
+  background: var(--raised) !important;
+  border: 1px solid var(--border) !important;
+}
+.nv-search { background: rgb(0 0 0 / .52) !important; }
+
+/* Small screens, landscape and reduced motion. */
+@media (max-width: 380px) {
+  .page { padding-left: 18px; padding-right: 18px; }
+  .tab { gap: 3px; font-size: 11px; }
+  .tab svg { width: 20px; height: 20px; }
+  .task-fab { right: 16px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .page { padding-top: 18px; padding-bottom: 100px; }
+  .tab-bar { min-height: 56px; }
+  #task-modal > *, #note-modal > *, #fin-modal > *,
+  #fin-budget-modal > *, #rt-modal > *, #cal-picker > * { max-height: 92dvh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

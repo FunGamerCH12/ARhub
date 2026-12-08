@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport"
-    content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+    content="width=device-width, initial-scale=1, viewport-fit=cover">
 
-  <meta name="theme-color" content="#0A0A0C">
+  <meta name="theme-color" content="#09090B">
   <meta name="description" content="Orbit - Pelacak harian: tugas, fokus, uang, dan rutinitas">
 
   <title>Orbit</title>
@@ -58,7 +58,7 @@
   <section class="home-section rt-home">
     <div class="home-label">
       <span>Rutinitas</span>
-      <button class="text-action" data-go="routine">Buka <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button type="button" class="text-action" data-go="routine">Buka <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
     <div id="rt-home-body"></div>
   </section>
@@ -67,7 +67,7 @@
   <section class="home-section focus-section">
     <div class="home-label">
       <span>Fokus hari ini</span>
-      <button class="text-action" data-go="focus">Mulai <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button type="button" class="text-action" data-go="focus">Mulai <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
     <div class="focus-card">
       <div class="focus-ring" id="focus-ring" role="img" aria-label="Progres fokus 0 persen">
@@ -84,7 +84,7 @@
         </div>
         <div class="focus-progress-track"><div class="focus-progress-fill" id="focus-progress"></div></div>
       </div>
-      <button class="focus-go" data-go="focus" aria-label="Mulai fokus">
+      <button type="button" class="focus-go" data-go="focus" aria-label="Mulai fokus">
         <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
       </button>
     </div>
@@ -94,7 +94,7 @@
   <section class="home-section">
     <div class="home-label">
       <span>Tugas</span>
-      <button class="text-action" data-go="tasks">Lihat semua <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button type="button" class="text-action" data-go="tasks">Lihat semua <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
     <div class="home-card">
       <div class="task-counts">
@@ -109,7 +109,7 @@
   <section class="home-section finance-section">
     <div class="home-label">
       <span class="home-label-l"><span>Keuangan</span><span class="home-label-sub" id="finance-month">Bulan ini</span></span>
-      <button class="text-action" data-go="finance">Detail <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button type="button" class="text-action" data-go="finance">Detail <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
     <div class="finance-compact">
       <div class="finance-line">
@@ -160,14 +160,14 @@
         <div class="tasks-toolbar">
           <label class="task-search">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
-            <input id="task-search-input" type="search" placeholder="Cari tugas atau mata pelajaran..." autocomplete="off">
+            <input id="task-search-input" type="search" aria-label="Cari tugas atau mata pelajaran" placeholder="Cari tugas atau mata pelajaran..." autocomplete="off">
           </label>
         </div>
 
         <div class="task-filters" role="group" aria-label="Filter tugas">
-          <button class="filter-pill active" data-task-filter="all">Semua <span id="filter-all-count">0</span></button>
-          <button class="filter-pill" data-task-filter="pending">Aktif <span id="filter-pending-count">0</span></button>
-          <button class="filter-pill" data-task-filter="completed">Selesai <span id="filter-completed-count">0</span></button>
+          <button type="button" class="filter-pill active" data-task-filter="all">Semua <span id="filter-all-count">0</span></button>
+          <button type="button" class="filter-pill" data-task-filter="pending">Aktif <span id="filter-pending-count">0</span></button>
+          <button type="button" class="filter-pill" data-task-filter="completed">Selesai <span id="filter-completed-count">0</span></button>
         </div>
 
         <div class="task-list-heading">
@@ -270,7 +270,7 @@
 
         <div class="notes-search-wrap">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-          <input type="search" id="notes-search" placeholder="Cari catatan..." autocomplete="off">
+          <input type="search" id="notes-search" aria-label="Cari catatan" placeholder="Cari catatan..." autocomplete="off">
           <kbd>⌕</kbd>
         </div>
 
@@ -372,7 +372,7 @@
           <div class="fin-card-head"><div><span class="section-kicker">DATA</span><h2>Cadangan</h2></div></div>
           <p class="fin-note">Data tersimpan di HP ini. Salin cadangan sebelum menghapus atau memasang ulang aplikasi.</p>
           <p class="fin-hint">File JSON cadangan saat ini belum dienkripsi. SHA-256 hanya mendeteksi perubahan atau kerusakan, bukan menyembunyikan isi data. Simpan file di tempat pribadi dan jangan bagikan jika berisi informasi sensitif.</p>
-          <textarea id="backup-text" class="set-textarea" rows="4" placeholder="Cadangan muncul di sini. Untuk memulihkan, tempel teks cadangan di sini." spellcheck="false"></textarea>
+          <textarea id="backup-text" aria-label="Isi cadangan JSON" class="set-textarea" rows="4" placeholder="Cadangan muncul di sini. Untuk memulihkan, tempel teks cadangan di sini." spellcheck="false"></textarea>
           <div class="set-buttons">
             <button type="button" class="set-btn primary" id="backup-copy">Salin cadangan</button>
             <button type="button" class="set-btn" id="backup-restore">Pulihkan dari teks</button>
@@ -516,8 +516,8 @@
     <!-- FLOATING TAB BAR -->
     <nav class="tab-bar" aria-label="Navigasi utama">
 
-      <button class="tab active" data-page="home">
-        <svg viewBox="0 0 24 24">
+      <button type="button" class="tab active" data-page="home">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M3 10.5 12 3l9 7.5"/>
           <path d="M5 9v11h14V9"/>
           <path d="M9 20v-7h6v7"/>
@@ -525,32 +525,32 @@
         <span>Home</span>
       </button>
 
-      <button class="tab" data-page="tasks">
-        <svg viewBox="0 0 24 24">
+      <button type="button" class="tab" data-page="tasks">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
           <rect x="4" y="3" width="16" height="18" rx="3"/>
           <path d="M8 8h8M8 12h8M8 16h5"/>
         </svg>
         <span>Tugas</span>
       </button>
 
-      <button class="tab" data-page="focus">
-        <svg viewBox="0 0 24 24">
+      <button type="button" class="tab" data-page="focus">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
           <circle cx="12" cy="13" r="8"/>
           <path d="M12 9v4l3 2M9 2h6M12 2v3"/>
         </svg>
         <span>Fokus</span>
       </button>
 
-      <button class="tab" data-page="notes">
-        <svg viewBox="0 0 24 24">
+      <button type="button" class="tab" data-page="notes">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
           <path d="M14 2v6h6M8 13h8M8 17h8"/>
         </svg>
         <span>Catatan</span>
       </button>
 
-      <button class="tab" data-page="more">
-        <svg viewBox="0 0 24 24">
+      <button type="button" class="tab" data-page="more">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
           <circle cx="5" cy="12" r="1"/>
           <circle cx="12" cy="12" r="1"/>
           <circle cx="19" cy="12" r="1"/>
@@ -562,7 +562,7 @@
 
   </main>
 
-            <button class="task-fab" id="open-task-form" aria-label="Tambah tugas">
+            <button type="button" class="task-fab" id="open-task-form" aria-label="Tambah tugas">
           <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
           <span>Tambah tugas</span>
         </button>
@@ -712,7 +712,7 @@
     </section>
   </div>
 
-  <button class="fin-fab" id="open-rt-form" aria-label="Tambah kegiatan">
+  <button type="button" class="fin-fab" id="open-rt-form" aria-label="Tambah kegiatan">
     <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
     <span>Tambah kegiatan</span>
   </button>

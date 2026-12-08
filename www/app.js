@@ -89,6 +89,15 @@ function navigate(pageName) {
   document.body.dataset.page = pageName;
 
   const activePage = document.getElementById(pageName);
+  const pageHeading = activePage && activePage.querySelector("h1");
+  if (pageHeading) {
+    pageHeading.setAttribute("tabindex", "-1");
+    requestAnimationFrame(() => {
+      if (currentPage === pageName && pageHeading.isConnected) {
+        pageHeading.focus({ preventScroll: true });
+      }
+    });
+  }
   document.body.classList.toggle("scrolled", Boolean(activePage && activePage.scrollTop > 6));
 
   if (navigator.vibrate) {
@@ -2765,6 +2774,99 @@ function updateHome() {
    INITIALIZATION
 ===================================== */
 
+function initializeModalFocusManagement() {
+  if (document.documentElement.dataset.modalFocusInitialized === "true") return;
+  document.documentElement.dataset.modalFocusInitialized = "true";
+
+  const dialogSelector = '[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]';
+  const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  const openerByDialog = new WeakMap();
+  let activeDialog = null;
+
+  const isVisible = element => {
+    if (!element || !element.isConnected) return false;
+    const style = window.getComputedStyle(element);
+    return style.display !== "none" && style.visibility !== "hidden" && element.getClientRects().length > 0;
+  };
+
+  const getFocusables = dialog => Array.from(dialog.querySelectorAll(focusableSelector)).filter(element => {
+    const style = window.getComputedStyle(element);
+    return !element.disabled && style.display !== "none" &&
+      style.visibility !== "hidden" && element.getClientRects().length > 0;
+  });
+
+  const focusInside = dialog => {
+    const first = getFocusables(dialog)[0];
+    if (first) {
+      first.focus({ preventScroll: true });
+    } else {
+      dialog.setAttribute("tabindex", "-1");
+      dialog.focus({ preventScroll: true });
+    }
+  };
+
+  const syncDialog = () => {
+    const visibleDialogs = Array.from(document.querySelectorAll(dialogSelector)).filter(isVisible);
+    const nextDialog = visibleDialogs[visibleDialogs.length - 1] || null;
+    if (nextDialog === activeDialog) return;
+
+    const previousDialog = activeDialog;
+    activeDialog = nextDialog;
+
+    if (nextDialog && !openerByDialog.has(nextDialog)) {
+      openerByDialog.set(nextDialog, document.activeElement);
+    }
+
+    if (previousDialog && !isVisible(previousDialog)) {
+      const opener = openerByDialog.get(previousDialog);
+      openerByDialog.delete(previousDialog);
+      if (opener && opener.isConnected && !opener.disabled &&
+          (!nextDialog || nextDialog.contains(opener))) {
+        requestAnimationFrame(() => opener.focus({ preventScroll: true }));
+        return;
+      }
+    }
+
+    if (nextDialog && !nextDialog.contains(document.activeElement)) {
+      focusInside(nextDialog);
+    }
+  };
+
+  const observer = new MutationObserver(syncDialog);
+  observer.observe(document.body, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class", "aria-hidden", "style", "hidden"]
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Tab") return;
+    const visibleDialogs = Array.from(document.querySelectorAll(dialogSelector)).filter(isVisible);
+    const dialog = visibleDialogs[visibleDialogs.length - 1];
+    if (!dialog) return;
+
+    const focusables = getFocusables(dialog);
+    if (!focusables.length) {
+      event.preventDefault();
+      dialog.setAttribute("tabindex", "-1");
+      dialog.focus({ preventScroll: true });
+      return;
+    }
+
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  }, true);
+
+  syncDialog();
+}
+
 function initializeApp() {
 
   updateHome();
@@ -2773,6 +2875,7 @@ function initializeApp() {
   initializeNotes();
   initializeFinance();
   initializeDialog();
+  initializeModalFocusManagement();
   initializeSettings();
   initializeCalendar();
   initializeRoutine();

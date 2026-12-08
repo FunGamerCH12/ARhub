@@ -34,6 +34,12 @@ Format mengikuti prinsip Keep a Changelog dan menggunakan Semantic Versioning.
 
 ## Unreleased
 
+### Changed
+- Penyegaran UI delapan halaman dengan sistem monochrome hitam-putih, tipografi sistem, permukaan lebih tenang, dan efek kaca yang dibatasi pada navigasi.
+- Konsolidasi override tema lama menjadi satu lapisan refinement; tidak menambah framework, font eksternal, atau dependency.
+- Aksesibilitas diperbaiki: zoom perangkat tetap aktif, nama aksesibel pada kolom pencarian/cadangan, tipe tombol eksplisit, fokus halaman setelah navigasi, dan focus trap serta pemulihan fokus pada dialog.
+- Area sentuh kontrol utama diseragamkan hingga minimal 48px dan dukungan reduced-motion dipertahankan.
+
 ### Fixed
 - Ekspor JSON Android kini memverifikasi metadata dan ukuran file melalui MediaStore sebelum mengembalikan status sukses; APK tidak lagi diam-diam memakai jalur unduhan browser saat plugin native tidak tersedia.
 - Antarmuka hanya menampilkan sukses jika respons native berisi URI `content://`, nama file yang diminta, dan direktori `Download/Orbit` yang sesuai.
