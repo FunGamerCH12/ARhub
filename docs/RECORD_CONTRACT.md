@@ -36,7 +36,7 @@ The projection is implemented by `www/records.js` (`OrbitRecords`) and covered b
 | `transaction` | `schoolhub.transactions` (array) | `id` (`fin-<ms>-<rand>`) | `createdAt`: epoch ms | Date of the transaction is the separate `date` field. |
 | `routine` | `schoolhub.routines` (array) | `id` (`r<base36><rand>`) | `created`: `YYYY-MM-DD` | `nid` is a legacy sequential display number, not the canonical ID. |
 | `goal` | `schoolhub.goal` (object) | none (singleton, ID `current`) | `start`: `YYYY-MM-DD` | The stored field named `id` holds the **identity statement**, not a record ID. Do not repurpose or rename it. |
-| `priority` | `schoolhub.top3` (`{ d, items[] }`) | none (`<d>#<index>`, `stable: false`) | `d`: `YYYY-MM-DD` | Items have no ID, so they cannot be referenced durably. |
+| `priority` | `schoolhub.top3` (`{ d, items[], nextId }`) | `id` (`pri-<d>-<n>`) | `d`: `YYYY-MM-DD` | IDs are added by the start-up migration; `nextId` is a monotonic per-day allocator. Older un-migrated entries remain positional and unstable. |
 
 Not projected yet: routine completion log (`schoolhub.routineLog`), focus statistics and session (`schoolhub.focus`, `schoolhub.focusSession`), budget, settings, preferences and the legacy `schoolhub.expenses` key. They stay in the backup and are untouched.
 
@@ -68,7 +68,7 @@ Tasks use ISO strings, notes and transactions use epoch milliseconds, routines a
 ## Not implemented
 
 - Persisted relationships between records.
-- Stored IDs for priority items.
+- Import-time enforcement of record shapes. Priority IDs are migrated additively at app start.
 - A `project` record type.
 - Use of the projection by anything other than unified search (for example evidence citations or relationships).
 - Validation of record shapes during backup import. Import still validates keys, JSON syntax and size limits only (`DATA_CORE.md`).
