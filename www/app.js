@@ -2457,6 +2457,16 @@ async function collectBackup() {
   };
 }
 
+function validateNativeBackupResult(result, filename) {
+  return Boolean(
+    result &&
+    typeof result.uri === "string" &&
+    result.uri.startsWith("content://") &&
+    result.filename === filename &&
+    result.directory === "Download/Orbit"
+  );
+}
+
 async function downloadBackupFile() {
   let backup;
   try { backup = await collectBackup(); }
@@ -2466,16 +2476,29 @@ async function downloadBackupFile() {
   }
 
   const filename = "orbit-backup-" + new Date().toISOString().slice(0, 10) + ".json";
-  const nativeSaver = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OrbitFileSaver;
+  const cap = window.Capacitor;
+  const nativeSaver = cap && cap.Plugins && cap.Plugins.OrbitFileSaver;
+  const isNativeApp = Boolean(
+    (cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform()) ||
+    nativeSaver
+  );
 
-  // Android: simpan melalui MediaStore agar file benar-benar masuk ke folder Download.
-  if (nativeSaver && typeof nativeSaver.saveBackup === "function") {
+  // APK tidak boleh diam-diam jatuh ke unduhan browser jika plugin native hilang.
+  if (isNativeApp) {
+    if (!nativeSaver || typeof nativeSaver.saveBackup !== "function") {
+      showBackupMessage("Penyimpan file Android tidak tersedia pada APK ini. Pasang APK hasil build terbaru, lalu coba lagi.");
+      return;
+    }
+
     try {
       const result = await nativeSaver.saveBackup({ filename, content: backup.text });
-      showBackupMessage("Cadangan berhasil disimpan ke Download/Orbit/" + (result.filename || filename) + " (" + backup.count + " data).");
+      if (!validateNativeBackupResult(result, filename)) {
+        throw new Error("Android tidak mengembalikan konfirmasi file yang valid.");
+      }
+      showBackupMessage("Cadangan terverifikasi tersimpan di Download/Orbit/" + result.filename + " (" + backup.count + " data).");
       return;
     } catch (error) {
-      showBackupMessage("Android gagal menyimpan file: " + (error && error.message ? error.message : "kesalahan tidak diketahui") + ". Gunakan Salin cadangan sebagai alternatif.");
+      showBackupMessage("Android gagal mengonfirmasi penyimpanan: " + (error && error.message ? error.message : "kesalahan tidak diketahui") + ". Tidak ada pesan sukses yang ditampilkan. Gunakan Salin cadangan sebagai alternatif.");
       return;
     }
   }
