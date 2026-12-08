@@ -60,6 +60,24 @@ const validateBackupData = loadFunctions([
   extractFunction(appSource, "validateBackupData")
 ]).validateBackupData;
 
+const validateNativeBackupResult = loadFunctions([
+  extractFunction(appSource, "validateNativeBackupResult")
+]).validateNativeBackupResult;
+
+test("konfirmasi ekspor native harus berisi URI, nama, dan folder yang tepat", () => {
+  const valid = {
+    uri: "content://media/external/downloads/123",
+    filename: "orbit-backup-2026-12-08.json",
+    directory: "Download/Orbit"
+  };
+  assert.equal(validateNativeBackupResult(valid, valid.filename), true);
+  assert.equal(validateNativeBackupResult({ ...valid, uri: "file:///Download/Orbit/a.json" }, valid.filename), false);
+  assert.equal(validateNativeBackupResult({ ...valid, filename: "wrong.json" }, valid.filename), false);
+  assert.equal(validateNativeBackupResult({ ...valid, directory: "Download" }, valid.filename), false);
+  assert.equal(validateNativeBackupResult(null, valid.filename), false);
+});
+
+
 test("tanggal valid diterima termasuk tahun kabisat", () => {
   assert.equal(parseLocalDate("2024-02-29").getDate(), 29);
   assert.equal(parseLocalDate("2026-12-04").getMonth(), 11);
