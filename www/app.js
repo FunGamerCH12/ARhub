@@ -653,9 +653,10 @@ function renderTasks() {
     const id = escapeHTML(task.id);
     const title = escapeHTML(task.title || "Tanpa judul");
     const subject = escapeHTML(task.subject || "Umum");
-    const deadline = task.dueDate ? formatDeadline(task.dueDate) : "Tanpa tenggat";
+    const deadline = task.completed ? "Selesai" :
+      (task.dueDate ? formatDeadline(task.dueDate) : "Tanpa tenggat");
     const priority = taskPriorityLabel(task.priority);
-    const dueClass = deadline === "Terlambat" ? "late" :
+    const dueClass = task.completed ? "" : deadline === "Terlambat" ? "late" :
       (deadline === "Hari ini" || deadline === "Besok") ? "soon" : "";
     return `
       <article class="task-card ${task.completed ? "is-completed" : ""}" data-task-id="${id}">
@@ -669,7 +670,9 @@ function renderTasks() {
           </div>
           <strong class="task-card-title">${title}</strong>
           <div class="task-card-meta ${dueClass}">
-            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+            ${task.completed
+              ? '<svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>'
+              : '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>'}
             <span>${escapeHTML(deadline)}</span>
           </div>
         </div>
@@ -2879,6 +2882,28 @@ function initializeApp() {
   initializeSettings();
   initializeCalendar();
   initializeRoutine();
+
+  const homeShortcuts = document.querySelector(".home-shortcuts");
+  if (homeShortcuts && homeShortcuts.dataset.initialized !== "true") {
+    homeShortcuts.dataset.initialized = "true";
+    homeShortcuts.addEventListener("click", event => {
+      const button = event.target.closest("[data-home-shortcut]");
+      if (!button) return;
+      const action = button.dataset.homeShortcut;
+      if (action === "finance") {
+        navigate("finance");
+        requestAnimationFrame(() => document.getElementById("open-fin-form")?.click());
+      } else if (action === "task") {
+        navigate("tasks");
+        requestAnimationFrame(() => document.getElementById("open-task-form")?.click());
+      } else if (action === "focus") {
+        navigate("focus");
+      } else if (action === "search") {
+        navigate("tasks");
+        requestAnimationFrame(() => document.getElementById("task-search-input")?.focus({ preventScroll: true }));
+      }
+    });
+  }
 
   // Tombol aksi hanya muncul pada halaman yang sesuai.
   const taskFab = document.getElementById("open-task-form");
