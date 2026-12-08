@@ -2464,18 +2464,35 @@ async function downloadBackupFile() {
     showBackupMessage(error.message || "Gagal membuat file cadangan.");
     return;
   }
+
+  const filename = "orbit-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+  const nativeSaver = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OrbitFileSaver;
+
+  // Android: simpan melalui MediaStore agar file benar-benar masuk ke folder Download.
+  if (nativeSaver && typeof nativeSaver.saveBackup === "function") {
+    try {
+      const result = await nativeSaver.saveBackup({ filename, content: backup.text });
+      showBackupMessage("Cadangan berhasil disimpan ke Download/Orbit/" + (result.filename || filename) + " (" + backup.count + " data).");
+      return;
+    } catch (error) {
+      showBackupMessage("Android gagal menyimpan file: " + (error && error.message ? error.message : "kesalahan tidak diketahui") + ". Gunakan Salin cadangan sebagai alternatif.");
+      return;
+    }
+  }
+
+  // Browser: unduhan dimulai, tetapi browser/OS menentukan lokasi dan konfirmasinya.
   try {
     const blob = new Blob([backup.text], { type: "application/json;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "orbit-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    link.download = filename;
     link.style.display = "none";
     document.body.append(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
-    showBackupMessage("File cadangan JSON dibuat (" + backup.count + " data). Simpan di lokasi yang aman.");
+    showBackupMessage("Permintaan unduhan dikirim ke browser. Periksa notifikasi unduhan atau folder Download; Orbit tidak dapat memastikan lokasi penyimpanan browser.");
   } catch (error) {
     showBackupMessage("Unduhan file tidak didukung pada konteks ini. Gunakan Salin cadangan sebagai alternatif.");
   }
