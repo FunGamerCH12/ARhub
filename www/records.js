@@ -1,8 +1,9 @@
 /* Orbit Records
- * Read-only projection of the existing Orbit storage keys into one canonical
- * record envelope. It never writes, migrates or drops stored data: records that
+ * Read-only projection of existing Orbit storage keys into one canonical
+ * record envelope. Projection never writes or drops stored data: records that
  * break the contract are still projected and reported in `issues`.
- * See docs/RECORD_CONTRACT.md.
+ * The explicit priority migration helper returns an additive copy; its caller
+ * is responsible for persisting that value. See docs/RECORD_CONTRACT.md.
  */
 (function (root, factory) {
   const exported = factory();
