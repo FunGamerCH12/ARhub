@@ -34,6 +34,11 @@ Format mengikuti prinsip Keep a Changelog dan menggunakan Semantic Versioning.
 
 ## Unreleased
 
+### Fixed
+- Ekspor JSON Android kini memverifikasi metadata dan ukuran file melalui MediaStore sebelum mengembalikan status sukses; APK tidak lagi diam-diam memakai jalur unduhan browser saat plugin native tidak tersedia.
+- Antarmuka hanya menampilkan sukses jika respons native berisi URI `content://`, nama file yang diminta, dan direktori `Download/Orbit` yang sesuai.
+
+
 ### Added
 - Modul `OrbitRecords` (`www/records.js`): proyeksi baca-saja dari tugas, catatan, transaksi, rutinitas, target, dan prioritas ke satu bentuk record dengan laporan integritas (ID hilang atau ganda, timestamp tidak valid). Belum dimuat aplikasi dan tidak mengubah data tersimpan.
 - `docs/RECORD_CONTRACT.md` mendokumentasikan bentuk data yang ada, termasuk ketidakkonsistenan format waktu dan field `id` pada target yang berisi teks identitas.
