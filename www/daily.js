@@ -94,10 +94,11 @@ function goalRow(g, today) {
   if (migration.changed) sv("top3", migration.value);
 })();
 
-function priorities(items, today, initialNextId) {
+function priorities(items, today, initialNextId, previousValue) {
   let nextId = Number.isSafeInteger(initialNextId) && initialNextId >= 0 ? initialNextId : 0;
+  const previous = previousValue && typeof previousValue === "object" && !Array.isArray(previousValue) ? previousValue : {};
   const save = refocus => {
-    if (!sv("top3", { d: today, items, nextId })) return;
+    if (!sv("top3", { ...previous, d: today, items, nextId })) return;
     render();
     if (refocus) setTimeout(() => { const i = card.querySelector(".dl-add input"); if (i) i.focus(); }, 30);
   };
@@ -142,7 +143,7 @@ function render() {
   const items = t3.d === today && Array.isArray(t3.items) ? t3.items : [];
   card.replaceChildren();
   card.append(!g || editing ? goalForm(g) : goalRow(g, today));
-  if (g && !editing) card.append(priorities(items, today, t3.d === today ? t3.nextId : 0));
+  if (g && !editing) card.append(priorities(items, today, t3.nextId, t3));
 }
 
 function renderSet() {
