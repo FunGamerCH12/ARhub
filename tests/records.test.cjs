@@ -149,12 +149,13 @@ test("migrasi dilewati untuk struktur atau tanggal yang tidak dikenal", () => {
   }
 });
 
-test("penghitung monotonik mencegah ID yang sudah dihapus dipakai ulang", () => {
+test("penghitung monotonik mencegah ID dipakai ulang setelah penghapusan maupun pergantian hari", () => {
   const day = "2026-12-05";
   assert.equal(nextPriorityId(day, [], 3), "pri-2026-12-05-3");
   assert.equal(nextPriorityId(day, [{ id: "pri-2026-12-05-8" }], 3), "pri-2026-12-05-9");
   const afterDelete = { d: day, items: [], nextId: 9 };
   assert.equal(nextPriorityId(day, afterDelete.items, afterDelete.nextId), "pri-2026-12-05-9");
+  assert.equal(nextPriorityId("2026-12-06", [], 10), "pri-2026-12-06-10");
 });
 
 test("migrasi memulai penghitung setelah ID tertinggi yang masih tersimpan", () => {
