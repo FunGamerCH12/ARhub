@@ -546,63 +546,91 @@ input[type="search"] {
   -webkit-appearance: none;
 }
 
-/* Compact, consistent monochrome home shortcuts. */
-#home .home-shortcuts { margin-top: 2px; margin-bottom: 16px; }
+/* Home quick actions — rebuilt without SVG to avoid inherited icon sizing. */
+#home .home-shortcuts { margin: 4px 0 22px; }
 #home .quick-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
-#home .quick-card {
-  min-width: 0;
-  min-height: 88px;
-  padding: 10px 4px;
-  gap: 7px;
+#home button.quick-card {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  text-align: center;
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  background: var(--card);
-  color: var(--text);
-  font: inherit;
+  gap: 11px;
+  width: 100%;
+  min-width: 0;
+  min-height: 76px;
+  padding: 12px;
+  border: 1px solid #303034;
+  border-radius: 17px;
+  background: #18181B;
+  color: #F5F5F7;
   cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
+  -webkit-tap-highlight-color: transparent;
   transition: background .16s ease, border-color .16s ease, transform .16s ease;
 }
-#home .quick-card:active { transform: scale(.97); background: var(--raised); }
-#home .quick-icon {
+#home button.quick-card:active {
+  background: #222226;
+  border-color: #55555B;
+  transform: scale(.985);
+}
+#home button.quick-card:focus-visible {
+  outline: 2px solid #F5F5F7;
+  outline-offset: 3px;
+}
+#home .quick-symbol {
   display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  margin: 0;
-  border-radius: 11px;
-  background: var(--raised);
-  color: var(--text-2);
+  border: 1px solid #38383D;
+  border-radius: 12px;
+  background: #242428;
+  color: #F5F5F7;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -.03em;
 }
-#home .quick-icon svg {
-  display: block;
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+#home .quick-card[data-home-shortcut="task"] .quick-symbol,
+#home .quick-card[data-home-shortcut="search"] .quick-symbol {
+  font-size: 24px;
+  font-weight: 400;
 }
-#home .quick-card strong {
+#home .quick-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+#home .quick-copy strong {
   display: block;
-  max-width: 100%;
-  color: var(--text-2);
-  font-size: 10px;
+  color: #F5F5F7;
+  font-size: 12px;
   line-height: 1.25;
-  font-weight: 600;
+  font-weight: 650;
   overflow-wrap: anywhere;
 }
+#home .quick-copy small {
+  display: block;
+  color: #A0A0A8;
+  font-size: 10px;
+  line-height: 1.25;
+}
+#home .quick-arrow {
+  flex: 0 0 auto;
+  color: #85858D;
+  font-size: 15px;
+  line-height: 1;
+}
 @media (max-width: 360px) {
-  #home .quick-grid { gap: 6px; }
-  #home .quick-card { min-height: 82px; padding-inline: 2px; }
-  #home .quick-card strong { font-size: 9px; }
+  #home .quick-grid { gap: 8px; }
+  #home button.quick-card { min-height: 72px; padding: 9px; gap: 8px; }
+  #home .quick-symbol { flex-basis: 34px; width: 34px; height: 34px; }
+  #home .quick-copy strong { font-size: 11px; }
+  #home .quick-copy small { font-size: 9px; }
 }

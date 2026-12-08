@@ -78,8 +78,10 @@ test("home shortcuts are compact, labeled, and wired to real actions", () => {
   for (const action of ["finance", "task", "focus", "search"]) {
     assert.ok(home.includes('data-home-shortcut="' + action + '"'));
   }
-  assert.match(theme, /#home \.quick-grid[\s\S]*?repeat\(4, minmax\(0, 1fr\)\)/);
-  assert.match(theme, /#home \.quick-icon svg[\s\S]*?stroke-width: 1\.7/);
+  assert.match(theme, /#home \.quick-grid[\\s\\S]*?repeat\\(2, minmax\\(0, 1fr\\)\\)/);
+  assert.match(theme, /#home button\\.quick-card\\s*\\{\\s*all: unset/);
+  assert.match(theme, /#home \.quick-symbol/);
+  assert.doesNotMatch(home, /<svg/);
   assert.match(app, /homeShortcuts\.addEventListener\("click"/);
   assert.match(app, /open-fin-form/);
   assert.match(app, /open-task-form/);
