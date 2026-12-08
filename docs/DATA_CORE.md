@@ -101,6 +101,14 @@ Future changes must follow these rules:
 
 A newer Orbit version must not silently discard fields it does not understand. If a future release cannot safely migrate data, it should preserve the original backup and explain the limitation.
 
+## Applied record migrations
+
+Version 1 of the Data Core schema is unchanged. The following additive migration runs at app start:
+
+- **Priority item IDs** (`schoolhub.top3`): each object item without a usable `id` receives `pri-<YYYY-MM-DD>-<n>`. The same object stores a monotonic `nextId` counter. New IDs use that counter and advance it in the same single-key write as the item list, so deleting an item does not make its ID available again.
+- Migration preserves existing IDs (including duplicates and non-string values), unknown fields, and non-object entries. It seeds the counter above the highest matching ID still present in legacy data. Historical deleted IDs cannot be recovered because older versions did not store a counter.
+- The migration is idempotent, skips unknown structures or invalid dates, and leaves the old value intact if its single Data Core write fails. Older app versions ignore the added fields; older backups remain importable and migrate on next start.
+
 ## Known limitations and next work
 
 - localStorage remains the physical store for compatibility with existing Orbit installations.
