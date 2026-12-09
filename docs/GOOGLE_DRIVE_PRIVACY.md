@@ -15,8 +15,11 @@
 
 - Orbit backup files are tagged with the private Drive `appProperties` marker `orbitBackup=v1`.
 - Listing requests only this marker and requests only file metadata needed for the backup list.
-- Downloads are validated as Orbit encrypted-backup envelopes before being returned to the restore flow.
-- Delete checks the app marker before deleting a file.
+- Downloads are read as a bounded stream (maximum 9 MiB) and validated as Orbit encrypted-backup envelopes before being returned to the restore flow.
+- Envelope validation fixes the KDF/cipher parameters and bounds salt, IV, ciphertext, and total size.
+- Drive API JSON responses are size-bounded; listing follows pagination with a 5,000-file safety cap.
+- Download and delete verify the file ID, JSON MIME type, and Orbit app marker before proceeding.
+- Requests omit browser credentials, disable caching, and reject redirects.
 - Upload creates a metadata record and then uploads the already encrypted JSON. If the content upload fails, Orbit attempts to remove the empty metadata record.
 - Backup and restore remain manual and user initiated.
 
