@@ -2,7 +2,7 @@
 
 ## Scope and status
 
-M3.1 adds a standalone, versioned encryption primitive. It does not yet connect the existing backup buttons to encrypted files and does not upload anything to Google Drive.
+M3.1 introduced the standalone encryption primitive. M3.2 integrates encrypted-by-default local export/import, and M3.3 uses the same envelope for manual Google Drive backup. Plaintext legacy imports remain supported; Drive upload rejects plaintext payloads.
 
 - Browser/Android runtime: Web Crypto API (crypto.subtle).
 - Encryption: AES-256-GCM with a 128-bit authentication tag.
