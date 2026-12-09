@@ -32,8 +32,9 @@
       const seen = new Set();
       const links = [];
       const issues = [];
-      for (let index = 0; index < readRaw().length; index += 1) {
-        const item = readRaw()[index];
+      const stored = readRaw();
+      for (let index = 0; index < stored.length; index += 1) {
+        const item = stored[index];
         if (!isObject(item) || typeof item.id !== "string" || !item.id ||
             typeof item.from !== "string" || typeof item.to !== "string" ||
             item.from === item.to || !KINDS.includes(item.kind) ||
