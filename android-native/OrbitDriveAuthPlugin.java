@@ -15,7 +15,6 @@ import com.google.android.gms.auth.api.identity.Identity;
 import com.google.android.gms.auth.api.identity.RevokeAccessRequest;
 import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.common.api.Scope;
-import com.google.api.services.drive.DriveScopes;
 
 import java.util.Collections;
 
@@ -26,7 +25,7 @@ public class OrbitDriveAuthPlugin extends Plugin {
     @PluginMethod
     public void authorize(PluginCall call) {
         AuthorizationRequest request = AuthorizationRequest.builder()
-                .setRequestedScopes(Collections.singletonList(new Scope(DriveScopes.DRIVE_FILE)))
+                .setRequestedScopes(Collections.singletonList(new Scope("https://www.googleapis.com/auth/drive.file")))
                 .build();
 
         Identity.getAuthorizationClient(getActivity()).authorize(request)
@@ -75,7 +74,7 @@ public class OrbitDriveAuthPlugin extends Plugin {
         JSObject response = new JSObject();
         response.put("accessToken", token);
         response.put("expiresInSeconds", TOKEN_LIFETIME_SECONDS);
-        response.put("scope", DriveScopes.DRIVE_FILE);
+        response.put("scope", "https://www.googleapis.com/auth/drive.file");
         call.resolve(response);
     }
 
