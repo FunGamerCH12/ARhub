@@ -2744,14 +2744,17 @@ async function connectGoogleDrive() {
 
 async function disconnectGoogleDrive() {
   const auth = getDriveAuthPlugin();
+  const token = window.OrbitDriveClient?.takeAccessTokenForDisconnect();
   try {
-    if (auth && typeof auth.disconnect === "function") await auth.disconnect();
+    if (auth && typeof auth.disconnect === "function" && token) {
+      await auth.disconnect({ accessToken: token });
+    }
     window.OrbitDriveClient?.clearSession();
     document.getElementById("drive-backup-list").replaceChildren();
-    showDriveMessage("Akses Google Drive telah diputus dan sesi lokal Orbit dibersihkan.");
+    showDriveMessage("Sesi Orbit diputus dan cache token dibersihkan. Izin aplikasi dapat tetap tercatat di Google sampai dicabut dari pengaturan Akun Google.");
   } catch (error) {
     window.OrbitDriveClient?.clearSession();
-    showDriveMessage("Sesi lokal dibersihkan, tetapi Google belum mengonfirmasi pencabutan izin. " +
+    showDriveMessage("Sesi lokal Orbit sudah dibersihkan, tetapi cache token Google belum terkonfirmasi terhapus. " +
       (error && error.message ? error.message : ""));
   }
   updateDriveUI();
