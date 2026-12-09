@@ -19,7 +19,7 @@ This roadmap is the implementation record, not a promise that every planned capa
 | 0 | Repository audit and product/architecture decisions | Static audit completed; not a formal security audit or full device test |
 | 1 | Data Core foundation | Implemented: version metadata, shared adapter, restore journal, fail-closed recovery |
 | 2 | Local backup and portability | Implemented: JSON v2, SHA-256 integrity check, v1 import compatibility, file import/export |
-| 3 | Google Drive backup | Native authorization and manual encrypted Drive transfer implemented in source; signed build and physical-device verification pending |
+| 3 | Google Drive backup | Manual encrypted Drive backup implemented; prior physical-device flow reported passing; latest hardened APK rebuild and retest pending |
 | 4 | Unified Memory | Partial: cross-feature search covers tasks, notes, transactions, routines, goals, and priorities. A read-only canonical record projection and its contract (`RECORD_CONTRACT.md`) exist and feed unified search; evidence citations and relationships are not implemented |
 | 5 | Context and Evidence Engine | Not implemented |
 | 6 | Adaptive Local AI | Not implemented; runtime and optional model packages require device testing |
@@ -70,7 +70,7 @@ A plaintext backup must be kept private. Checksum is not encryption.
 - Legacy plaintext backup files remain unchanged and importable through the existing path.
 - Automated tests cover round-trip, randomized parameters, wrong passphrase, tampering, malformed envelope, unsupported parameters, and legacy payload compatibility.
 
-M3.2 is integrated into the settings UI. Android WebView performance and device regression checks remain release gates. See `BACKUP_SECURITY.md`.
+M3.2 is integrated into the settings UI. The project owner reported the encrypted backup device tests passing. The latest hardening changes still require a fresh signed APK and focused retest. See `BACKUP_SECURITY.md`.
 
 Planned behavior:
 
@@ -154,10 +154,10 @@ Do not market or document Orbit as having Google Drive synchronization, encrypte
 - [x] Passphrase creation and confirmation; no passphrase persistence.
 - [x] Encrypted import detection and decryption before validation/restore.
 - [x] Legacy plaintext v1/v2 import compatibility.
-- [ ] Android WebView device test for export, copy, import, wrong passphrase, and legacy restore.
+- [x] Android WebView device test for export, copy, import, wrong passphrase, and legacy restore (reported passing before the latest hardening changes).
 
 
-### M3.3 — Google Drive native authorization and transfer (source implemented; device verification pending)
+### M3.3 — Google Drive native authorization and transfer (prior device verification passed; hardened APK retest pending)
 
 - [x] In-memory-only access-token holder; no persistent token or account-profile storage.
 - [x] Drive API client for listing Orbit-tagged backups, uploading, downloading, and guarded deletion.
@@ -168,6 +168,6 @@ Do not market or document Orbit as having Google Drive synchronization, encrypte
 - [x] Native authorization activity-result handoff and Capacitor plugin registration.
 - [x] Settings UI for connect/disconnect, manual encrypted upload, backup listing, and restore.
 - [x] Release signing SHA-1 output for Google Cloud Android OAuth client setup.
-- [ ] Signed APK build and physical-device verification of consent, upload, listing, restore, cancel, expiry, disconnect, and reconnect.
+- [x] Prior physical-device verification of authorization, upload, listing, restore, wrong-passphrase rejection, disconnect, and reconnect (reported passing by the project owner).\n- [ ] Rebuild the signed APK after the latest hardening changes and repeat critical Drive/restore tests.
 
-**Privacy trade-off:** Orbit keeps the token only in memory; Google Play Services may maintain its own authorization cache. Reopening Orbit requires pressing Connect again, after which the SDK may silently return a token if the grant remains valid. Disconnect clears Orbit memory and asks the SDK to clear the current token, but does not claim to revoke the underlying consent grant. No background sync or refresh token is offered.
+**Latest automated verification:** 70/70 regression tests passed and the production dependency audit reported 0 vulnerabilities. Drive downloads are bounded to 9 MiB, Drive API JSON responses are bounded, pagination is capped at 5,000 files, metadata and MIME type are checked, and requests omit browser credentials, disable caching, and reject redirects. These checks are not a formal security audit.\n\n**Privacy trade-off:** Orbit keeps the token only in memory; Google Play Services may maintain its own authorization cache. Reopening Orbit requires pressing Connect again, after which the SDK may silently return a token if the grant remains valid. Disconnect clears Orbit memory and asks the SDK to clear the current token, but does not claim to revoke the underlying consent grant. No background sync or refresh token is offered.
