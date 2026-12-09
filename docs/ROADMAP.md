@@ -19,7 +19,7 @@ This roadmap is the implementation record, not a promise that every planned capa
 | 0 | Repository audit and product/architecture decisions | Static audit completed; not a formal security audit or full device test |
 | 1 | Data Core foundation | Implemented: version metadata, shared adapter, restore journal, fail-closed recovery |
 | 2 | Local backup and portability | Implemented: JSON v2, SHA-256 integrity check, v1 import compatibility, file import/export |
-| 3 | Google Drive backup | Not implemented; OAuth client and Android authorization flow must be configured |
+| 3 | Google Drive backup | In progress: M3.1 encrypted backup primitive implemented; user-facing encrypted export/import, Android validation, OAuth, and Drive transfer remain open |
 | 4 | Unified Memory | Partial: cross-feature search covers tasks, notes, transactions, routines, goals, and priorities. A read-only canonical record projection and its contract (`RECORD_CONTRACT.md`) exist and feed unified search; evidence citations and relationships are not implemented |
 | 5 | Context and Evidence Engine | Not implemented |
 | 6 | Adaptive Local AI | Not implemented; runtime and optional model packages require device testing |
@@ -58,6 +58,19 @@ Not implemented:
 A plaintext backup must be kept private. Checksum is not encryption.
 
 ## Phase 3 — Google Drive
+
+### M3.1 — Passphrase encryption core (implemented; not yet integrated into backup UI)
+
+- Added standalone Web Crypto module at `www/backup-crypto.js`.
+- AES-256-GCM with 128-bit authentication tag.
+- PBKDF2-HMAC-SHA-256 with fixed 600,000 iterations.
+- Fresh 16-byte random salt and 12-byte random IV for every encryption.
+- Minimum 12-character passphrase; no passphrase or derived key is persisted.
+- Versioned encrypted envelope; wrong passphrases and tampering fail closed.
+- Legacy plaintext backup files remain unchanged and importable through the existing path.
+- Automated tests cover round-trip, randomized parameters, wrong passphrase, tampering, malformed envelope, unsupported parameters, and legacy payload compatibility.
+
+Remaining M3 work includes UI integration, Android WebView performance/device testing, OAuth, and Drive transfer. See `BACKUP_SECURITY.md`.
 
 Planned behavior:
 
