@@ -48,6 +48,7 @@ jobs:
           set -euo pipefail
           node --check www/data-core.js
           node --check www/records.js
+          node --check www/memory.js
           node --check www/app.js
           node --check www/drive-client.js
           node --check www/routine.js
