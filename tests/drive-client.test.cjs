@@ -39,8 +39,8 @@ test("upload sends only encrypted payload and tags the file for app-only discove
   const calls = [];
   global.fetch = async (url, options) => {
     calls.push({ url: String(url), options });
-    if (calls.length === 1) return new Response(JSON.stringify({ id: "orbitFile123" }), { status: 200 });
-    if (calls.length === 2) return new Response("", { status: 200 });
+    if (calls.length === 1) return new Response(JSON.stringify({ id: "orbitFile123", name: "Orbit-backup-test.json", mimeType: "application/json", appProperties: { orbitBackup: "v1" } }), { status: 200 });
+    if (calls.length === 2) return new Response(JSON.stringify({ id: "orbitFile123", name: "Orbit-backup-test.json", mimeType: "application/json", appProperties: { orbitBackup: "v1" } }), { status: 200 });
     throw new Error("Unexpected request");
   };
   const result = await Drive.uploadBackup(envelope);
@@ -51,6 +51,21 @@ test("upload sends only encrypted payload and tags the file for app-only discove
   assert.equal(calls[1].options.body, envelope);
   assert.match(calls[1].url, /uploadType=media/);
   assert.equal(calls[0].options.headers.get("Authorization"), "Bearer " + token);
+});
+
+test("upload deletes the metadata record when Drive does not confirm the uploaded file", async () => {
+  Drive.setAccessToken(token, 300);
+  const calls = [];
+  global.fetch = async (url, options) => {
+    calls.push({ url: String(url), options });
+    if (calls.length === 1) return new Response(JSON.stringify({ id: "orbitFile123", name: "Orbit-backup-test.json", mimeType: "application/json", appProperties: { orbitBackup: "v1" } }), { status: 200 });
+    if (calls.length === 2) return new Response(JSON.stringify({ id: "unexpectedFile", name: "wrong.json", mimeType: "application/json", appProperties: { orbitBackup: "v1" } }), { status: 200 });
+    if (calls.length === 3) return new Response(null, { status: 204 });
+    throw new Error("Unexpected request");
+  };
+  await assert.rejects(Drive.uploadBackup(envelope), /tidak mengonfirmasi hasil unggahan/);
+  assert.equal(calls.length, 3);
+  assert.equal(calls[2].options.method, "DELETE");
 });
 
 test("list returns only app-tagged backup metadata and never requests profile data", async () => {
