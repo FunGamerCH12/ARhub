@@ -101,3 +101,13 @@ test("WebView search inputs remain transparent inside a single search surface", 
   assert.match(theme, /min-height: 0/);
   assert.match(theme, /-webkit-appearance: none/);
 });
+
+test("native dynamic components carry their own styles", () => {
+  const native = fs.readFileSync(path.join(root, "www/native.js"), "utf8");
+  const index = fs.readFileSync(path.join(root, "www/index.html"), "utf8");
+  assert.match(native, /nvStyle\.textContent\s*=\s*`[\s\S]*?\.nv-q\{/);
+  assert.match(native, /document\.head\.append\(nvStyle\)/);
+  assert.match(native, /\.nv-toast\{/);
+  assert.match(native, /\.nv-search\{/);
+  assert.doesNotMatch(index, /class="home-shortcuts"/);
+});

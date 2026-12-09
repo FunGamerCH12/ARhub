@@ -1,4 +1,27 @@
 (() => {
+/* Gaya untuk komponen yang dibuat secara dinamis oleh native.js.
+   Diletakkan bersama pembuat elemennya agar tidak bergantung pada theme.css. */
+const nvStyle = document.createElement("style");
+nvStyle.id = "nv-style";
+nvStyle.textContent = `.nv-q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 16px}
+.nv-q button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:64px;padding:12px 4px;cursor:pointer;border:1px solid var(--border,rgba(255,255,255,.09));border-radius:20px;background:var(--card,#202020);color:var(--text,#f0efed);font:inherit;font-size:12px;font-weight:600}
+.nv-q svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nv-toast{position:fixed;left:16px;right:16px;bottom:calc(154px + env(safe-area-inset-bottom));z-index:130;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border:1px solid var(--glass-b,rgba(255,255,255,.14));border-radius:22px;background:var(--glass,rgba(38,38,38,.85));backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);animation:nvx-in .25s ease}
+.nv-toast button{background:none;border:0;color:var(--text,#f0efed);font:inherit;font-weight:700}
+.nv-search{position:fixed;inset:0;z-index:98;background:rgb(0 0 0 / .4);display:flex;align-items:flex-end}
+.nv-sheet{width:100%;max-height:85%;overflow:auto;background:var(--bg,#191919);border-radius:28px 28px 0 0;padding:16px;animation:nvx-up .34s cubic-bezier(.2,.9,.3,1)}
+.nv-bar{display:flex;gap:8px;align-items:center}
+.nv-bar input{flex:1;min-width:0;padding:12px 14px;border:1px solid var(--border,rgba(255,255,255,.09));border-radius:14px;background:var(--card,#202020);color:var(--text,#f0efed);font:inherit}
+.nv-bar button,.nv-row button{background:none;border:0;color:var(--muted,#9b9a97);font:inherit}
+.nv-res button{display:block;width:100%;text-align:left;padding:12px 4px;border:0;border-bottom:1px solid var(--border,rgba(255,255,255,.09));background:none;color:var(--text,#f0efed);font:inherit}
+.nv-res small,.nv-note{display:block;color:var(--muted,#9b9a97);font-size:13px}
+.nv-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border,rgba(255,255,255,.09))}
+.nv-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.nv-chips button{padding:6px 12px;border:1px solid var(--border,rgba(255,255,255,.09));border-radius:999px;background:var(--card,#202020);color:var(--text,#f0efed);font:inherit;font-size:13px}
+.nv-row button{padding-block:11px;margin-block:-11px}
+@keyframes nvx-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes nvx-up{from{transform:translateY(100%)}}`;
+document.head.append(nvStyle);
 const $ = s => document.querySelector(s);
 const ls = (k, d) => window.OrbitDataCore && k.startsWith("schoolhub.")
   ? (window.OrbitDataCore.read(k, d) ?? d)
