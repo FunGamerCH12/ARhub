@@ -3,12 +3,13 @@
 ## User-data boundary
 
 - Orbit never requests Google profile, email, contacts, calendar, or People API scopes.
-- Drive access uses only `https://www.googleapis.com/auth/drive.file`, which is limited to files created by Orbit or explicitly opened/shared with Orbit.
-- Backups must be encrypted locally with the existing Orbit AES-256-GCM envelope before upload. Plaintext backup JSON is rejected by the Drive client.
-- The Drive client stores an access token only in a private in-memory variable. It does not write access or refresh tokens, account identifiers, email addresses, profile names, or photos to localStorage, IndexedDB, cookies, files, or Orbit data.
-- The client does not call Google userinfo or People endpoints.
-- Disconnect clears the in-memory token. Closing or restarting Orbit also clears it. The user must authorize again after the session is lost or expires.
-- No background sync is possible under this no-persistent-token policy.
+- Native authorization requests only `https://www.googleapis.com/auth/drive.file`.
+- Backups are encrypted locally with the Orbit AES-256-GCM envelope before upload. Plaintext backup JSON is rejected by the Drive client.
+- Orbit stores the access token only in the Drive client's private JavaScript memory. It does not write access or refresh tokens, account identifiers, email addresses, profile names, or photos to localStorage, IndexedDB, cookies, files, or Orbit data.
+- The native Google Identity Services SDK may maintain its own authorization/token cache in Google Play Services. Orbit does not copy that cache into its own storage.
+- Disconnect clears Orbit's in-memory token and asks the SDK to clear the current access token from its cache. This is not the same as revoking the user's consent grant; the user can revoke the app's access from their Google Account security settings.
+- After Orbit closes or restarts, the in-memory Drive session is gone. Pressing Connect asks the SDK for authorization again; if the grant is still valid, Google may return a token without showing consent UI.
+- No background sync, refresh token, backend, or silent upload is implemented.
 
 ## Drive file handling
 
@@ -17,13 +18,16 @@
 - Downloads are validated as Orbit encrypted-backup envelopes before being returned to the restore flow.
 - Delete checks the app marker before deleting a file.
 - Upload creates a metadata record and then uploads the already encrypted JSON. If the content upload fails, Orbit attempts to remove the empty metadata record.
+- Backup and restore remain manual and user initiated.
 
-## Authentication integration status
+## Native authorization
 
-The Drive REST client is deliberately separate from OAuth. The external-browser OAuth adapter must supply a short-lived access token through `OrbitDriveClient.setAccessToken(token, expiresInSeconds)`. The browser callback must validate OAuth state and PKCE, must not ask for profile scopes, and must not persist tokens. The Android integration must use a full external browser, not the embedded WebView.
+- Android uses Google Identity Services `AuthorizationClient`, not a WebView login form or custom OAuth page.
+- Google-owned account selection and consent screens are native platform UI. Orbit cannot restyle those screens; its surrounding settings card and actions use Orbit's monochrome interface.
+- The authorization response is used only for the Drive access token and expiry handoff. Orbit does not request user profile data.
+- The Android package is `com.schoolhub.app`. The release signing SHA-1 configured in Google Cloud must match the certificate used to sign the installed APK.
+- The consent configuration remains in the Google Cloud project. While the OAuth app is in Testing, only configured test users can authorize it.
 
-A Google OAuth client must be created and configured in Google Cloud Console for the actual Android package/signing certificate. Google requires a platform-appropriate OAuth client and prohibits embedded WebView authorization. OAuth client creation and consent configuration cannot be automated by repository code.
+## Current limitations and release gate
 
-## Limitations
-
-This module does not implement OAuth or expose a login UI yet. Do not describe Google Drive as connected until the browser OAuth callback, token lifecycle, Android deep link, and device tests are complete.
+The native plugin, Drive settings controls, encrypted upload, backup listing, and restore handoff are implemented in source. They are not considered production-verified until the signed APK builds and the full flow is tested on a physical Android device: first authorization, upload, listing, download/restore, cancellation, token expiry, disconnect, and reconnect.
