@@ -385,6 +385,24 @@
           <p class="fin-hint" id="backup-msg" hidden></p>
         </section>
 
+        <section class="fin-card drive-backup-card">
+          <div class="fin-card-head">
+            <div><span class="section-kicker">CADANGAN CLOUD</span><h2>Google Drive</h2></div>
+            <span class="drive-state" id="drive-state">Belum terhubung</span>
+          </div>
+          <p class="fin-note">Simpan salinan terenkripsi ke Drive pribadi. Orbit tidak membaca nama atau email akun Google.</p>
+          <div class="set-buttons">
+            <button type="button" class="set-btn primary" id="drive-connect">Hubungkan Google Drive</button>
+            <button type="button" class="set-btn" id="drive-disconnect" hidden>Putuskan</button>
+          </div>
+          <div class="set-buttons" id="drive-actions" hidden>
+            <button type="button" class="set-btn primary" id="drive-upload">Cadangkan sekarang</button>
+            <button type="button" class="set-btn" id="drive-refresh">Muat ulang daftar</button>
+          </div>
+          <div class="drive-backup-list" id="drive-backup-list" aria-live="polite"></div>
+          <p class="fin-hint" id="drive-msg" hidden></p>
+        </section>
+
         <div class="fin-bottom-space"></div>
       </div>
 
