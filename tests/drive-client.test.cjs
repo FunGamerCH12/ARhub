@@ -1,0 +1,91 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const Drive = require("../www/drive-client.js");
+
+const envelope = JSON.stringify({
+  app: "orbit-encrypted-backup",
+  version: 1,
+  kdf: { name: "PBKDF2", hash: "SHA-256", iterations: 600000, salt: "AAAAAAAAAAAAAAAAAAAAAA==" },
+  cipher: { name: "AES-GCM", tagLength: 128, iv: "AAAAAAAAAAAAAAAA" },
+  ciphertext: "AQIDBA=="
+});
+const token = "test-access-token-12345678901234567890";
+const originalFetch = global.fetch;
+
+test.afterEach(() => {
+  Drive.clearSession();
+  global.fetch = originalFetch;
+});
+
+test("Drive client keeps access token in memory and disconnect clears it", () => {
+  assert.equal(Drive.constants.storesTokensPersistently, false);
+  assert.equal(Drive.constants.readsGoogleProfile, false);
+  assert.equal(Drive.hasSession(), false);
+  Drive.setAccessToken(token, 300);
+  assert.equal(Drive.hasSession(), true);
+  Drive.clearSession();
+  assert.equal(Drive.hasSession(), false);
+});
+
+test("Drive client rejects malformed or plaintext backups before upload", async () => {
+  Drive.setAccessToken(token, 300);
+  await assert.rejects(Drive.uploadBackup(JSON.stringify({ app: "orbit", data: {} })), /Hanya backup Orbit terenkripsi/);
+});
+
+test("upload sends only encrypted payload and tags the file for app-only discovery", async () => {
+  Drive.setAccessToken(token, 300);
+  const calls = [];
+  global.fetch = async (url, options) => {
+    calls.push({ url: String(url), options });
+    if (calls.length === 1) return new Response(JSON.stringify({ id: "orbitFile123" }), { status: 200 });
+    if (calls.length === 2) return new Response("", { status: 200 });
+    throw new Error("Unexpected request");
+  };
+  const result = await Drive.uploadBackup(envelope);
+  assert.equal(result.id, "orbitFile123");
+  const meta = JSON.parse(calls[0].options.body);
+  assert.equal(meta.mimeType, "application/json");
+  assert.deepEqual(meta.appProperties, { orbitBackup: "v1" });
+  assert.equal(calls[1].options.body, envelope);
+  assert.match(calls[1].url, /uploadType=media/);
+  assert.equal(calls[0].options.headers.get("Authorization"), "Bearer " + token);
+});
+
+test("list returns only app-tagged backup metadata and never requests profile data", async () => {
+  Drive.setAccessToken(token, 300);
+  let requested = "";
+  global.fetch = async (url) => {
+    requested = String(url);
+    return new Response(JSON.stringify({ files: [
+      { id: "orbitFile123", name: "Orbit-backup.json", size: "500", modifiedTime: "2026-12-09T00:00:00Z" }
+    ] }), { status: 200 });
+  };
+  const files = await Drive.listBackups();
+  assert.equal(files.length, 1);
+  assert.equal(files[0].id, "orbitFile123");
+  assert.match(requested, /appProperties/);
+  assert.match(requested, /drive\.file/ === true ? /drive\.file/ : /fields=/);
+  assert.doesNotMatch(requested, /userinfo|people|profile/);
+});
+
+test("download validates encrypted envelope and delete checks Orbit app marker", async () => {
+  Drive.setAccessToken(token, 300);
+  const calls = [];
+  global.fetch = async (url, options) => {
+    calls.push({ url: String(url), options });
+    if (calls.length === 1) return new Response(envelope, { status: 200 });
+    if (calls.length === 2) return new Response(JSON.stringify({ id: "orbitFile123", appProperties: { orbitBackup: "v1" } }), { status: 200 });
+    if (calls.length === 3) return new Response(null, { status: 204 });
+    throw new Error("Unexpected request");
+  };
+  assert.equal(await Drive.downloadBackup("orbitFile123"), envelope);
+  assert.equal(await Drive.deleteBackup("orbitFile123"), true);
+  assert.equal(calls[2].options.method, "DELETE");
+});
+
+test("401 clears the in-memory session", async () => {
+  Drive.setAccessToken(token, 300);
+  global.fetch = async () => new Response("{}", { status: 401 });
+  await assert.rejects(Drive.listBackups(), /kedaluwarsa/);
+  assert.equal(Drive.hasSession(), false);
+});
