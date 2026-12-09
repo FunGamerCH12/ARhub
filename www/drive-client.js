@@ -155,12 +155,29 @@
     validateEncryptedEnvelopeText(envelopeText);
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
     const metadata = { name: "Orbit-backup-" + stamp + ".json", mimeType: "application/json", appProperties: { [APP_PROPERTY]: APP_PROPERTY_VALUE } };
-    const createdResponse = await apiRequest(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(metadata) });
+    const createdResponse = await apiRequest(API + "?fields=id,name,mimeType,appProperties", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(metadata)
+    });
     const created = JSON.parse(await readBoundedText(createdResponse, MAX_API_JSON_BYTES));
-    if (!created || typeof created.id !== "string" || !/^[A-Za-z0-9_-]{5,256}$/.test(created.id)) throw new Error("Google Drive tidak mengembalikan ID file backup yang valid.");
+    if (!created || typeof created.id !== "string" || !/^[A-Za-z0-9_-]{5,256}$/.test(created.id)) {
+      throw new Error("Google Drive tidak mengembalikan ID file backup yang valid.");
+    }
     try {
-      await apiRequest(UPLOAD_API + "/" + encodeURIComponent(created.id) + "?uploadType=media", { method: "PATCH", headers: { "Content-Type": "application/json; charset=UTF-8" }, body: envelopeText });
+      if (created.name !== metadata.name || created.mimeType !== "application/json" ||
+          created.appProperties?.[APP_PROPERTY] !== APP_PROPERTY_VALUE) {
+        throw new Error("Google Drive tidak mengonfirmasi metadata backup Orbit.");
+      }
+      const uploadedResponse = await apiRequest(
+        UPLOAD_API + "/" + encodeURIComponent(created.id) + "?uploadType=media&fields=id,name,mimeType,appProperties",
+        { method: "PATCH", headers: { "Content-Type": "application/json; charset=UTF-8" }, body: envelopeText }
+      );
+      const uploaded = JSON.parse(await readBoundedText(uploadedResponse, MAX_API_JSON_BYTES));
+      if (!uploaded || uploaded.id !== created.id || uploaded.name !== metadata.name ||
+          uploaded.mimeType !== "application/json" || uploaded.appProperties?.[APP_PROPERTY] !== APP_PROPERTY_VALUE) {
+        throw new Error("Google Drive tidak mengonfirmasi hasil unggahan backup Orbit.");
+      }
     } catch (error) {
+      // Best-effort cleanup: never leave an incomplete or unverified backup listed as successful.
       try { await apiRequest(API + "/" + encodeURIComponent(created.id), { method: "DELETE" }); } catch {}
       throw error;
     }
