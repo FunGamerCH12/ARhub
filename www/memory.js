@@ -71,12 +71,15 @@
       const current = readRaw();
       if (!Array.isArray(current)) return { ok: false, reason: "invalid-store" };
       if (current.length >= MAX_LINKS) return { ok: false, reason: "limit" };
-      if (current.some(link => link && link.from === from && link.to === to && link.kind === kind)) {
+      // "related" is symmetric; canonical ordering prevents duplicate inverse edges.
+      const endpoints = kind === "related" && from.localeCompare(to) > 0 ? [to, from] : [from, to];
+      const [storedFrom, storedTo] = endpoints;
+      if (current.some(link => link && link.from === storedFrom && link.to === storedTo && link.kind === kind)) {
         return { ok: false, reason: "duplicate" };
       }
       const id = "rel-" + (Date.now().toString(36)) + "-" +
         (rootCryptoId() || Math.random().toString(36).slice(2, 12));
-      const next = current.concat({ id, from, to, kind, createdAt: new Date().toISOString(), updatedAt: null });
+      const next = current.concat({ id, from: storedFrom, to: storedTo, kind, createdAt: new Date().toISOString(), updatedAt: null });
       const result = persist(next);
       return result.ok ? { ok: true, id } : result;
     }
