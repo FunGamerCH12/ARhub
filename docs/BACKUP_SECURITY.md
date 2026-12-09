@@ -48,8 +48,8 @@ Existing plaintext JSON backup v1/v2 files remain importable through the existin
 - [x] Encrypted local export/import and legacy plaintext import are integrated.
 - [x] Google Drive manual upload, list, download/restore, disconnect, and reconnect are integrated using the narrow drive.file scope.
 - [x] Physical-device flows were reported passing by the project owner before the latest hardening changes.
-- [x] Latest integrated CI: 83/83 regression tests passed; production dependency audit reported 0 vulnerabilities.
-- [x] Signed release APK build succeeded; Orbit v1.0.0 build 107 was published to the `apk-downloads` branch.
+- [x] Latest integrated CI: 85/85 regression tests passed; production dependency audit reported 0 vulnerabilities.
+- [x] Signed release APK build succeeded; Orbit v1.0.0 build 112 was published to the `apk-downloads` branch.
 - [ ] Repeat critical Drive and restore flows on-device using the latest signed APK. The earlier device test predates the hardening changes.
 
 The latest hardening adds bounded streaming downloads (9 MiB envelope limit), strict encrypted-envelope parameter checks, bounded Drive API JSON responses (1 MiB; 64 KiB for API error details), pagination with a 5,000-file safety cap, metadata/MIME verification before download or delete, credentials: omit, cache: no-store, redirect rejection, and cleanup of incomplete upload records where possible. The native plugin avoids forwarding raw Google SDK exception objects to JavaScript.
