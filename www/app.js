@@ -2469,6 +2469,141 @@ async function collectBackup() {
   };
 }
 
+async function collectEncryptedBackup(passphrase) {
+  if (!window.OrbitBackupCrypto) throw new Error("Modul enkripsi backup tidak tersedia.");
+  const backup = await collectBackup();
+  const envelope = await window.OrbitBackupCrypto.encrypt(backup.text, passphrase);
+  return { text: JSON.stringify(envelope), count: backup.count };
+}
+
+function requestBackupPassphrase(confirmPassphrase = false) {
+  return new Promise(resolve => {
+    const existing = document.getElementById("backup-passphrase-modal");
+    if (existing) existing.remove();
+    const styleId = "backup-passphrase-style";
+    if (!document.getElementById(styleId)) {
+      const style = document.createElement("style");
+      style.id = styleId;
+      style.textContent = `
+        .bp-backdrop{position:fixed;inset:0;z-index:700;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.68);backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
+        .bp-backdrop.open{opacity:1;visibility:visible}
+        .bp-panel{width:min(100%,380px);padding:22px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:24px;background:var(--raised,var(--card,#1c1c1e));box-shadow:0 24px 70px rgba(0,0,0,.45);transform:translateY(8px);transition:transform .2s ease}
+        .bp-backdrop.open .bp-panel{transform:translateY(0)}
+        .bp-panel h3{margin:0 0 8px;font-size:19px;letter-spacing:-.4px;color:var(--text)}
+        .bp-panel p{margin:0 0 18px;color:var(--muted);font-size:13px;line-height:1.5}
+        .bp-field{display:grid;gap:7px;margin:12px 0;text-align:left}
+        .bp-field label{font-size:12px;font-weight:650;color:var(--muted)}
+        .bp-field input{width:100%;min-height:48px;padding:0 14px;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:14px;background:var(--card,#242426);color:var(--text);font:inherit;box-sizing:border-box}
+        .bp-warning{padding:11px 12px;border-radius:13px;background:rgb(var(--ink) / .06);font-size:12px!important}
+        .bp-error{min-height:18px;margin:4px 0 12px!important;color:#ff9a9a!important}
+        .bp-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}
+        .bp-actions button{min-height:46px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:14px;background:var(--card,#29292b);color:var(--text);font:inherit;font-size:13px;font-weight:700}
+        .bp-actions .bp-primary{background:var(--accent,#f5f5f7);color:var(--on-accent,#111);border-color:transparent}
+        .bp-actions button:focus-visible,.bp-field input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+        @media(prefers-reduced-motion:reduce){.bp-backdrop,.bp-panel{transition:none}}
+      `;
+      document.head.append(style);
+    }
+    const backdrop = document.createElement("div");
+    backdrop.id = "backup-passphrase-modal";
+    backdrop.className = "bp-backdrop";
+    backdrop.setAttribute("role", "presentation");
+    const panel = document.createElement("section");
+    panel.className = "bp-panel";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
+    panel.setAttribute("aria-labelledby", "bp-title");
+    const title = document.createElement("h3");
+    title.id = "bp-title";
+    title.textContent = confirmPassphrase ? "Enkripsi cadangan" : "Buka cadangan terenkripsi";
+    const description = document.createElement("p");
+    description.textContent = confirmPassphrase
+      ? "Buat passphrase minimal 12 karakter dan konfirmasi sebelum file dibuat."
+      : "Masukkan passphrase yang digunakan saat membuat file cadangan ini.";
+    panel.append(title, description);
+    const makeField = (id, labelText, autocomplete) => {
+      const wrap = document.createElement("div");
+      wrap.className = "bp-field";
+      const label = document.createElement("label");
+      label.htmlFor = id;
+      label.textContent = labelText;
+      const input = document.createElement("input");
+      input.id = id;
+      input.type = "password";
+      input.autocomplete = autocomplete;
+      input.minLength = 12;
+      input.maxLength = 1024;
+      input.required = true;
+      input.spellcheck = false;
+      wrap.append(label, input);
+      return { wrap, input };
+    };
+    const first = makeField("bp-passphrase", "Passphrase", confirmPassphrase ? "new-password" : "current-password");
+    panel.append(first.wrap);
+    let second = null;
+    if (confirmPassphrase) {
+      second = makeField("bp-passphrase-confirm", "Ulangi passphrase", "new-password");
+      panel.append(second.wrap);
+      const warning = document.createElement("p");
+      warning.className = "bp-warning";
+      warning.textContent = "Jika passphrase hilang, Orbit tidak dapat memulihkan isi backup. Passphrase tidak disimpan oleh aplikasi.";
+      panel.append(warning);
+    }
+    const error = document.createElement("p");
+    error.className = "bp-error";
+    error.setAttribute("aria-live", "polite");
+    panel.append(error);
+    const actions = document.createElement("div");
+    actions.className = "bp-actions";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.textContent = "Batal";
+    const submit = document.createElement("button");
+    submit.type = "submit";
+    submit.className = "bp-primary";
+    submit.textContent = confirmPassphrase ? "Enkripsi" : "Buka backup";
+    actions.append(cancel, submit);
+    const form = document.createElement("form");
+    form.append(panel);
+    panel.append(actions);
+    backdrop.append(form);
+    document.body.append(backdrop);
+    let settled = false;
+    const finish = value => {
+      if (settled) return;
+      settled = true;
+      document.removeEventListener("keydown", onKey);
+      backdrop.remove();
+      resolve(value);
+    };
+    const onKey = event => { if (event.key === "Escape") finish(null); };
+    cancel.addEventListener("click", () => finish(null));
+    backdrop.addEventListener("click", event => { if (event.target === backdrop) finish(null); });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const value = first.input.value;
+      try {
+        window.OrbitBackupCrypto.validatePassphrase(value);
+      } catch (validationError) {
+        error.textContent = validationError.message;
+        first.input.focus();
+        return;
+      }
+      if (second && value !== second.input.value) {
+        error.textContent = "Konfirmasi passphrase tidak sama.";
+        second.input.focus();
+        return;
+      }
+      finish(value);
+    });
+    document.addEventListener("keydown", onKey);
+    requestAnimationFrame(() => {
+      backdrop.classList.add("open");
+      first.input.focus();
+    });
+  });
+}
+
 function validateNativeBackupResult(result, filename) {
   return Boolean(
     result &&
@@ -2480,14 +2615,19 @@ function validateNativeBackupResult(result, filename) {
 }
 
 async function downloadBackupFile() {
+  const passphrase = await requestBackupPassphrase(true);
+  if (passphrase === null) {
+    showBackupMessage("Pembuatan cadangan dibatalkan. Data tidak berubah.");
+    return;
+  }
   let backup;
-  try { backup = await collectBackup(); }
+  try { backup = await collectEncryptedBackup(passphrase); }
   catch (error) {
-    showBackupMessage(error.message || "Gagal membuat file cadangan.");
+    showBackupMessage(error.message || "Gagal mengenkripsi cadangan.");
     return;
   }
 
-  const filename = "orbit-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+  const filename = "orbit-backup-encrypted-" + new Date().toISOString().slice(0, 10) + ".json";
   const cap = window.Capacitor;
   const nativeSaver = cap && cap.Plugins && cap.Plugins.OrbitFileSaver;
   const isNativeApp = Boolean(
@@ -2535,13 +2675,14 @@ async function downloadBackupFile() {
 
 async function importBackupFile(file) {
   if (!file) return;
-  if (file.size > 5 * 1024 * 1024) {
-    showBackupMessage("File cadangan terlalu besar. Batasnya 5 MB.");
+  if (file.size > 6 * 1024 * 1024) {
+    showBackupMessage("File cadangan terlalu besar. Batasnya 6 MB.");
     return;
   }
   try {
-    document.getElementById("backup-text").value = await file.text();
-    await restoreBackup();
+    const raw = await file.text();
+    document.getElementById("backup-text").value = raw;
+    await restoreBackup(raw);
   } catch (error) {
     showBackupMessage("File tidak dapat dibaca. Data saat ini tetap aman.");
   }
@@ -2555,12 +2696,17 @@ function showBackupMessage(text) {
 
 async function copyBackup() {
   const area = document.getElementById("backup-text");
+  const passphrase = await requestBackupPassphrase(true);
+  if (passphrase === null) {
+    showBackupMessage("Pembuatan cadangan dibatalkan. Data tidak berubah.");
+    return;
+  }
   let text, count;
   try {
-    ({ text, count } = await collectBackup());
+    ({ text, count } = await collectEncryptedBackup(passphrase));
     area.value = text;
   } catch (error) {
-    showBackupMessage(error.message || "Gagal membuat cadangan. Data tidak diubah.");
+    showBackupMessage(error.message || "Gagal mengenkripsi cadangan. Data tidak diubah.");
     return;
   }
 
@@ -2644,14 +2790,29 @@ function restoreStorageSnapshot(data) {
 
 window.orbitRestoreSnapshot = restoreStorageSnapshot;
 
-async function restoreBackup() {
-  const raw = document.getElementById("backup-text").value.trim();
+async function restoreBackup(rawInput) {
+  let raw = typeof rawInput === "string" ? rawInput.trim() : document.getElementById("backup-text").value.trim();
   let parsed = null;
   try {
-    if (raw.length > 5 * 1024 * 1024) throw new Error("Cadangan terlalu besar");
+    if (raw.length > 6 * 1024 * 1024) throw new Error("Cadangan terlalu besar");
     parsed = JSON.parse(raw);
   } catch (error) {
     parsed = null;
+  }
+
+  if (parsed && parsed.app === "orbit-encrypted-backup") {
+    const passphrase = await requestBackupPassphrase(false);
+    if (passphrase === null) {
+      showBackupMessage("Pemulihan dibatalkan. Data saat ini tetap aman.");
+      return;
+    }
+    try {
+      raw = await window.OrbitBackupCrypto.decrypt(parsed, passphrase);
+      parsed = JSON.parse(raw);
+    } catch (error) {
+      showBackupMessage(error.message || "Backup tidak dapat dibuka. Data saat ini tetap aman.");
+      return;
+    }
   }
 
   const supportedVersion = parsed && (parsed.version === undefined || parsed.version === 1 || parsed.version === 2);
