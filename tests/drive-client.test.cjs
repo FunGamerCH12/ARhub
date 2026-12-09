@@ -136,6 +136,28 @@ test("download rejects malformed envelope parameters before returning content", 
   await assert.rejects(Drive.downloadBackup("orbitFile123"), /Parameter enkripsi/);
 });
 
+test("download accepts a valid Content-Length and rejects an oversized declaration", async () => {
+  Drive.setAccessToken(token, 300);
+  let calls = 0;
+  global.fetch = async () => {
+    calls++;
+    if (calls === 1) return new Response(JSON.stringify({ id: "orbitFile123", mimeType: "application/json", appProperties: { orbitBackup: "v1" } }), { status: 200 });
+    return new Response(envelope, { status: 200, headers: { "Content-Length": "999999999" } });
+  };
+  await assert.rejects(Drive.downloadBackup("orbitFile123"), /melebihi batas ukuran/);
+});
+
+test("download accepts a correctly declared Content-Length", async () => {
+  Drive.setAccessToken(token, 300);
+  let calls = 0;
+  global.fetch = async () => {
+    calls++;
+    if (calls === 1) return new Response(JSON.stringify({ id: "orbitFile123", mimeType: "application/json", appProperties: { orbitBackup: "v1" } }), { status: 200 });
+    return new Response(envelope, { status: 200, headers: { "Content-Length": String(new TextEncoder().encode(envelope).length) } });
+  };
+  assert.equal(await Drive.downloadBackup("orbitFile123"), envelope);
+});
+
 test("list follows Drive pagination and rejects duplicate page tokens", async () => {
   Drive.setAccessToken(token, 300);
   let calls = 0;
