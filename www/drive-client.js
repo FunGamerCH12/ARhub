@@ -130,11 +130,23 @@
     return { id: created.id, name: metadata.name };
   }
 
+  async function getOwnedBackupMetadata(fileId) {
+    const response = await apiRequest(API + "/" + encodeURIComponent(fileId) + "?fields=id,appProperties");
+    const metadata = await response.json();
+    if (!metadata || metadata.id !== fileId || metadata.appProperties?.[APP_PROPERTY] !== APP_PROPERTY_VALUE) {
+      throw new Error("File tidak dikenali sebagai backup Orbit.");
+    }
+    return metadata;
+  }
+
   async function downloadBackup(fileId) {
     if (typeof fileId !== "string" || !/^[A-Za-z0-9_-]{5,256}$/.test(fileId)) {
       throw new Error("ID file backup tidak valid.");
     }
+    await getOwnedBackupMetadata(fileId);
     const response = await apiRequest(API + "/" + encodeURIComponent(fileId) + "?alt=media");
+    const declaredSize = Number(response.headers.get("content-length") || 0);
+    if (declaredSize > MAX_BACKUP_BYTES) throw new Error("Backup Drive melebihi batas ukuran.");
     const text = await response.text();
     validateEncryptedEnvelopeText(text);
     return text;
@@ -144,11 +156,7 @@
     if (typeof fileId !== "string" || !/^[A-Za-z0-9_-]{5,256}$/.test(fileId)) {
       throw new Error("ID file backup tidak valid.");
     }
-    const metaResponse = await apiRequest(API + "/" + encodeURIComponent(fileId) + "?fields=id,appProperties");
-    const metadata = await metaResponse.json();
-    if (!metadata || metadata.id !== fileId || metadata.appProperties?.[APP_PROPERTY] !== APP_PROPERTY_VALUE) {
-      throw new Error("File tidak dikenali sebagai backup Orbit. Tidak dihapus.");
-    }
+    await getOwnedBackupMetadata(fileId);
     await apiRequest(API + "/" + encodeURIComponent(fileId), { method: "DELETE" });
     return true;
   }
