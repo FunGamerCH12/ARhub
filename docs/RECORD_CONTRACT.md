@@ -2,9 +2,9 @@
 
 Last reviewed: 2026-12-05
 
-This document describes how Orbit's **existing** stored data maps to one canonical record envelope. The projection itself is read-only. An additive start-up migration adds priority item IDs and a monotonic allocator; the Data Core schema version stays `1`.
+This document defines how Orbit's existing feature data maps to a canonical record envelope. Projection is read-only. An additive start-up migration assigns durable IDs to daily priority items and persists a monotonic allocator; the Data Core schema version remains `1`.
 
-The projection is implemented by `www/records.js` (`OrbitRecords.project`) and covered by `tests/records.test.cjs`. It remains read-only. The priority migration helper in the same module returns a new value for the caller to persist. The unified search in `www/native.js` uses the projection; nothing else does yet. It is groundwork for cross-feature retrieval with evidence (Roadmap phase 4).
+`www/records.js` implements the projection and is covered by `tests/records.test.cjs`. `www/memory.js` stores local typed relationships between stable records, while `www/native.js` exposes search and relationship management. Source records remain owned by their feature modules; the relationship layer never edits their content. Relationship metadata is stored under `schoolhub.memoryLinks`, so existing Data Core snapshot, backup, restore, and export flows include it without depending on a physical database engine.
 
 ## Canonical envelope
 
@@ -40,6 +40,16 @@ The projection is implemented by `www/records.js` (`OrbitRecords.project`) and c
 
 Not projected yet: routine completion log (`schoolhub.routineLog`), focus statistics and session (`schoolhub.focus`, `schoolhub.focusSession`), budget, settings, preferences and the legacy `schoolhub.expenses` key. They stay in the backup and are untouched.
 
+## Relationships
+
+Relationships are separate metadata records; they do not mutate either endpoint. Each relationship contains an ID, directed `from` and `to` canonical refs, a type, and ISO-8601 creation/update timestamps. Only `stable: true` records may be connected.
+
+Supported types: `related`, `depends-on`, `supports`, `part-of`, and `follow-up`.
+
+The store is local-first at `schoolhub.memoryLinks`, has a 2,000-link safety cap, and rejects self-links and duplicates. It reports malformed or dangling links instead of silently discarding them. Users can inspect and explicitly clean invalid links. Removing a relationship does not delete either source record; source content remains controlled by its original feature.
+
+Because relationships use the `schoolhub.*` namespace, Data Core snapshots and backup import/export carry them with the rest of app data. The store uses the Data Core adapter, so it is independent of the physical database engine.
+
 ## Timestamp inconsistency
 
 Tasks use ISO strings, notes and transactions use epoch milliseconds, routines and goals use date keys. The projection normalizes on read only. Changing stored formats would be a migration and requires the compatibility rules in `DATA_CORE.md`.
@@ -65,10 +75,8 @@ Tasks use ISO strings, notes and transactions use epoch milliseconds, routines a
 4. Giving priority items or other ID-less records real IDs is a migration: it must be deterministic, idempotent, tested for interruption, and keep older backups importable.
 5. Unknown fields and unknown keys must be preserved by import, restore and any migration.
 
-## Not implemented
+## Explicit boundaries
 
-- Persisted relationships between records.
-- Import-time enforcement of record shapes. Priority IDs are migrated additively at app start.
-- A `project` record type.
-- Use of the projection by anything other than unified search (for example evidence citations or relationships).
-- Validation of record shapes during backup import. Import still validates keys, JSON syntax and size limits only (`DATA_CORE.md`).
+- A `project` record type does not exist in the current product model; the relationship engine supports the record types that actually exist instead of inventing project records.
+- Import-time deep validation of every feature record is not implemented. Backup import validates key names, JSON syntax, size, and integrity; record projection reports shape issues without rewriting or dropping source data.
+- Semantic retrieval, evidence citations, AI-generated conclusions, and source-backed answers belong to Roadmap phase 5, not this memory layer.
