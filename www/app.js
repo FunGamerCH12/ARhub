@@ -2757,6 +2757,7 @@ async function disconnectGoogleDrive() {
     showDriveMessage("Sesi lokal Orbit sudah dibersihkan, tetapi cache token Google belum terkonfirmasi terhapus. " +
       (error && error.message ? error.message : ""));
   }
+  document.getElementById("drive-backup-list")?.replaceChildren();
   updateDriveUI();
 }
 
