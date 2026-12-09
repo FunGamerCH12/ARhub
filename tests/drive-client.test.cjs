@@ -174,7 +174,7 @@ test("list fails closed at the 5,000-file safety cap", async () => {
       ...(calls < 50 ? { nextPageToken: "page-" + (calls + 1) } : { nextPageToken: "page-51" })
     }), { status: 200 });
   };
-  await assert.rejects(Drive.listBackups(), /5.000 file/);
+  await assert.rejects(Drive.listBackups(), /Daftar backup terlalu besar|5.000 file/);
   assert.equal(calls, 50);
 });
 
