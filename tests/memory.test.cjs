@@ -74,6 +74,15 @@ test("rejects malformed and duplicate stored relationship IDs during inspection"
   assert.deepEqual(result.issues.map(x => x.code), ["duplicate-link-id", "invalid-link"]);
 });
 
+test("reports malformed relationship storage and only clears it on explicit cleanup", () => {
+  let stored = { corrupt: true };
+  const api = create({ read: () => stored, write: (_key, next) => { stored = next; return true; } });
+  assert.deepEqual(api.inspect(records).issues.map(issue => issue.code), ["invalid-store"]);
+  assert.equal(api.add("task:t1", "note:n1", "related", records).reason, "invalid-store");
+  assert.deepEqual(api.removeDangling(records), { ok: true, removed: 1 });
+  assert.deepEqual(stored, []);
+});
+
 test("enforces relationship storage cap", () => {
   const initial = Array.from({ length: MAX_LINKS }, (_, i) => ({
     id: "r" + i, from: "task:t1", to: "note:n1", kind: "related", createdAt: "2026-12-01T00:00:00.000Z"
