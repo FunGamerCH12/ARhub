@@ -53,7 +53,7 @@ public class OrbitDriveAuthPlugin extends Plugin {
                     .getAuthorizationResultFromIntent(activityResult.getData());
             resolveToken(call, result);
         } catch (ApiException error) {
-            reject(call, "Otorisasi Google Drive gagal. " + safeMessage(error), error);
+            reject(call, "Otorisasi Google Drive gagal. " + safeMessage(error));
         }
     }
 
@@ -83,8 +83,8 @@ public class OrbitDriveAuthPlugin extends Plugin {
         call.resolve(response);
     }
 
-    private void reject(PluginCall call, String message, Exception error) {
-        call.reject(message, error);
+    private void reject(PluginCall call, String message) {
+        call.reject(message);
     }
 
     private String safeMessage(Exception error) {
