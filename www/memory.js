@@ -21,8 +21,7 @@
     }
 
     function readRaw() {
-      const value = adapter.read(KEY, []);
-      return Array.isArray(value) ? value : [];
+      return adapter.read(KEY, []);
     }
 
     function inspect(records) {
@@ -33,6 +32,7 @@
       const links = [];
       const issues = [];
       const stored = readRaw();
+      if (!Array.isArray(stored)) return { links, issues: [{ index: null, code: "invalid-store" }] };
       for (let index = 0; index < stored.length; index += 1) {
         const item = stored[index];
         if (!isObject(item) || typeof item.id !== "string" || !item.id ||
@@ -69,6 +69,7 @@
         .filter(record => record && record.stable === true).map(record => record.ref));
       if (!stable.has(from) || !stable.has(to)) return { ok: false, reason: "unstable-or-missing-record" };
       const current = readRaw();
+      if (!Array.isArray(current)) return { ok: false, reason: "invalid-store" };
       if (current.length >= MAX_LINKS) return { ok: false, reason: "limit" };
       if (current.some(link => link && link.from === from && link.to === to && link.kind === kind)) {
         return { ok: false, reason: "duplicate" };
@@ -83,6 +84,7 @@
     function remove(id) {
       if (typeof id !== "string" || !id) return { ok: false, reason: "invalid" };
       const current = readRaw();
+      if (!Array.isArray(current)) return { ok: false, reason: "invalid-store" };
       const next = current.filter(link => !link || link.id !== id);
       if (next.length === current.length) return { ok: false, reason: "not-found" };
       return persist(next);
@@ -94,12 +96,17 @@
     }
 
     function removeDangling(records) {
+      const stored = readRaw();
+      if (!Array.isArray(stored)) {
+        const saved = persist([]);
+        return saved.ok ? { ok: true, removed: 1 } : saved;
+      }
       const result = inspect(records);
       const kept = result.links.filter(link => !link.dangling).map(link => ({
         id: link.id, from: link.from, to: link.to, kind: link.kind,
         createdAt: link.createdAt, updatedAt: link.updatedAt
       }));
-      const removed = readRaw().length - kept.length;
+      const removed = stored.length - kept.length;
       if (!removed) return { ok: true, removed: 0 };
       const saved = persist(kept);
       return saved.ok ? { ok: true, removed } : saved;
