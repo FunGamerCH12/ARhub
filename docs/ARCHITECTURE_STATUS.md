@@ -41,15 +41,11 @@ See `DATA_CORE.md` for the complete contract.
 
 ## 3. Current retrieval capabilities
 
-Unified search has been extended across:
-- Tasks
-- Notes
-- Transactions
-- Routines
-- Goals
-- Top priorities
+Unified search covers tasks, notes, transactions, routines, goals, and top priorities.
 
-`www/records.js` provides a read-only projection of the same six data types into one record envelope, with integrity reporting (see `RECORD_CONTRACT.md`). It is covered by tests and is now the data source for unified search (`www/native.js`). Search results still open the source page; evidence citations and relationships are not implemented. This is a search feature, not yet a canonical memory graph. It does not yet provide a complete relationship model, semantic retrieval, evidence ranking or source-backed AI responses.
+`www/records.js` provides a read-only canonical projection with source-key metadata, normalized timestamps, stable-ID flags, and integrity issue reporting. `www/memory.js` stores typed local relationships between stable records under `schoolhub.memoryLinks`. Search results in `www/native.js` can open their source feature or manage relationships. The relationship layer rejects self-links and duplicates, has a 2,000-link cap, reports dangling/malformed entries, and only removes invalid links after explicit user action.
+
+Relationship metadata is stored through the Data Core adapter and is included in existing snapshot/backup/restore flows. The relationship layer never edits or deletes source records. Semantic retrieval, evidence citations, ranking, and source-backed AI answers remain Phase 5 work.
 
 ## 4. Native Android and release build
 
@@ -109,11 +105,9 @@ Re-check the PR and Actions status before continuing. Review failure handling fo
 
 ## 7. Planned systems not yet implemented
 
-- Google Drive OAuth and optional backup.
-- Encryption for backup files and cloud uploads.
-- Key recovery and retention policy.
-- Full canonical record model with stable IDs and typed entities.
-- Relationship graph between records.
+- Phase 5 context retrieval and evidence citations grounded in source record IDs.
+- Semantic retrieval and evidence ranking.
+- Phase 6 optional local LLM runtime and adaptive model selection.
 - Context retrieval and evidence engine.
 - Optional local LLM runtime and adaptive model selection.
 - AI answer validation against source records.
@@ -123,15 +117,10 @@ Do not add UI that implies these systems already exist.
 
 ## 8. Suggested next engineering sequence
 
-1. Complete and verify PR #3.
-2. Perform Android device tests for backup export/import and restore safety.
-3. Define canonical record contracts and stable identifiers. (Contract documented; priority items receive stored IDs and a global monotonic allocation counter through an additive start-up migration. Import-time shape validation remains open.)
-4. Add migrations and compatibility tests before changing existing data shapes.
-5. Implement cross-feature relationships and evidence-bearing retrieval.
-6. Add context assembly and uncertainty handling.
-7. Evaluate local model runtimes against device memory, storage, latency, battery, ABI and license constraints.
-8. Only then implement AI-assisted workflows.
-9. Design encrypted Google Drive backup as a separate, opt-in system after threat model, OAuth scopes, key recovery and retention are settled.
+1. Repeat M3 encrypted local/Drive backup tests on the latest signed APK.
+2. Exercise M4 relationship creation, removal, backup/restore persistence, and dangling-link cleanup on-device.
+3. Design Phase 5 retrieval with explicit source IDs, uncertainty, and conflict handling before adding any AI-generated personal conclusions.
+4. Evaluate optional local model runtimes only after device memory, storage, latency, battery, ABI, and license tests.
 
 ## 9. Engineering principles
 
