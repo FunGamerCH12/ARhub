@@ -33,4 +33,4 @@
 
 ## Current limitations and release gate
 
-The project owner previously reported the core physical-device flows passing: authorization, upload, listing, restore, wrong-passphrase rejection without data mutation, disconnect, and reconnect. The hardened M3/M4 release APK build succeeded and was published as Orbit v1.0.0 build 107. Those flows still need a focused retest on that APK because the earlier device test predates the hardening changes. Automated tests and a dependency audit are not a formal penetration test or a guarantee of zero vulnerabilities.
+The project owner previously reported the core physical-device flows passing: authorization, upload, listing, restore, wrong-passphrase rejection without data mutation, disconnect, and reconnect. The hardened M3/M4 release APK build succeeded and was published as Orbit v1.0.0 build 112. Those flows still need a focused retest on that APK because the earlier device test predates the hardening changes. Automated tests and a dependency audit are not a formal penetration test or a guarantee of zero vulnerabilities.
