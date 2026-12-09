@@ -41,6 +41,19 @@ test("snapshot only contains namespaced application data", () => {
   assert.deepEqual(Object.keys(core.snapshot()).sort(), ["schoolhub.notes", "schoolhub.tasks"]);
 });
 
+test("unified memory relationships are included in snapshot and restore", () => {
+  const links = [{ id: "rel-1", from: "task:t1", to: "note:n1", kind: "supports", createdAt: "2026-12-09T00:00:00.000Z" }];
+  const storage = new MemoryStorage({ "schoolhub.memoryLinks": JSON.stringify(links) });
+  const core = create(storage);
+  assert.deepEqual(JSON.parse(core.snapshot()["schoolhub.memoryLinks"]), links);
+  const result = core.restoreSnapshot({
+    "schoolhub.tasks": "[]",
+    "schoolhub.memoryLinks": JSON.stringify(links)
+  });
+  assert.equal(result.ok, true);
+  assert.deepEqual(JSON.parse(storage.getItem("schoolhub.memoryLinks")), links);
+});
+
 test("restore replaces the complete Orbit namespace", () => {
   const storage = new MemoryStorage({
     "schoolhub.tasks": '[{"id":"old"}]',
