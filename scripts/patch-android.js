@@ -126,7 +126,7 @@ if (process.env.KEYSTORE_PATH) {
 } else {
   console.log("Tanpa kunci: build debug");
 }
-fs.writeFileSync(gradlePath, gradle);
+
 
 must(gradle.includes("dependencies {"), "blok dependencies tidak ditemukan");
 if (!gradle.includes("com.google.android.gms:play-services-auth")) {
@@ -136,6 +136,9 @@ if (!gradle.includes("com.google.android.gms:play-services-auth")) {
   );
   console.log("Google Identity Services SDK ditambahkan");
 }
+
+fs.writeFileSync(gradlePath, gradle);
+console.log("build.gradle disimpan dengan dependency Google Identity");
 
 /* ---------- 5. gradle.properties ---------- */
 const propsPath = path.join(root, "android/gradle.properties");
