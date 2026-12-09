@@ -146,3 +146,12 @@ A stable release must pass:
 ## Explicitly not complete yet
 
 Do not market or document Orbit as having Google Drive synchronization, encrypted backup, a complete second-brain relationship graph, evidence-grounded AI, adaptive local inference, or a personal companion until those systems are implemented and tested.
+
+
+### M3.2 — encrypted local backup integration
+
+- [x] Encrypted-by-default manual copy and file export.
+- [x] Passphrase creation and confirmation; no passphrase persistence.
+- [x] Encrypted import detection and decryption before validation/restore.
+- [x] Legacy plaintext v1/v2 import compatibility.
+- [ ] Android WebView device test for export, copy, import, wrong passphrase, and legacy restore.
