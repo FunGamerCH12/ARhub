@@ -45,6 +45,13 @@ test("duplicate relationship is rejected without overwriting the first", () => {
   assert.equal(h.get().length, 1);
 });
 
+test("symmetric related links cannot be duplicated in reverse order", () => {
+  const h = harness();
+  assert.equal(h.api.add("task:t1", "note:n1", "related", records).ok, true);
+  assert.equal(h.api.add("note:n1", "task:t1", "related", records).reason, "duplicate");
+  assert.equal(h.get().length, 1);
+});
+
 test("inspect reports dangling links but preserves them until explicit cleanup", () => {
   const initial = [{ id: "rel-a", from: "task:t1", to: "note:deleted", kind: "related", createdAt: "2026-12-01T00:00:00.000Z" }];
   const h = harness(initial);
