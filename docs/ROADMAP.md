@@ -19,8 +19,8 @@ This roadmap is the implementation record, not a promise that every planned capa
 | 0 | Repository audit and product/architecture decisions | Static audit completed; not a formal security audit or full device test |
 | 1 | Data Core foundation | Implemented: version metadata, shared adapter, restore journal, fail-closed recovery |
 | 2 | Local backup and portability | Implemented: JSON v2, SHA-256 integrity check, v1 import compatibility, file import/export |
-| 3 | Google Drive backup | Manual encrypted Drive backup implemented; prior physical-device flow reported passing; latest hardened APK rebuild and retest pending |
-| 4 | Unified Memory | Partial: cross-feature search covers tasks, notes, transactions, routines, goals, and priorities. A read-only canonical record projection and its contract (`RECORD_CONTRACT.md`) exist and feed unified search; evidence citations and relationships are not implemented |
+| 3 | Google Drive backup | Implemented: encrypted local export/import, native manual Drive transfer, bounded downloads and API responses, strict envelope validation; latest signed APK build passed, hardened on-device retest pending |
+| 4 | Unified Memory | Implemented: canonical read-only record projection, stable priority IDs, cross-feature search, typed local relationships, relationship management, explicit dangling-link cleanup, and backup-compatible metadata |
 | 5 | Context and Evidence Engine | Not implemented |
 | 6 | Adaptive Local AI | Not implemented; runtime and optional model packages require device testing |
 | 7 | Personal Companion | Not implemented |
@@ -91,14 +91,17 @@ Implementation prerequisites:
 
 ## Phase 4 — Unified Memory
 
-Current cross-feature search is only the first step. A real unified memory layer still needs:
+The unified memory foundation is implemented for the record types that exist in Orbit today:
 
-- A documented canonical record contract. (Documented in `RECORD_CONTRACT.md`; priority IDs and their global monotonic allocator are persisted through an additive migration. Import-time enforcement is not implemented.)
-- Stable record IDs and typed records. (Tasks, notes, transactions, routines and migrated priority items have stored IDs; the goal is a singleton.)
-- Relationships between notes, tasks, projects, routines, goals, and finance records.
-- Source metadata and timestamps.
-- User-controlled correction, deletion, and retention.
-- Import/export that does not depend on the physical database engine.
+- Canonical read-only record projection with source storage key, normalized timestamps, stable-ID flag, and integrity issue reporting.
+- Durable priority IDs through an additive, idempotent start-up migration.
+- Unified cross-feature search across tasks, notes, transactions, routines, goals, and priorities.
+- Typed local relationships (`related`, `depends-on`, `supports`, `part-of`, `follow-up`) between stable records.
+- Relationship listing, duplicate/self-link rejection, removal, and explicit cleanup of dangling or malformed links.
+- Relationship metadata stored in the `schoolhub.*` namespace, so existing snapshots and backup import/export carry it without binding to a physical database engine.
+- Source records remain edited/deleted in their original feature screens; removing a relationship never deletes source data.
+
+Boundaries: no project record type exists yet; semantic retrieval, evidence citations, AI inference, and source-grounded answers are Phase 5. Import still validates JSON/key/size/integrity and preserves unknown data; it does not deep-rewrite every feature record.
 
 ## Phase 5 — Context and Evidence Engine
 
@@ -145,7 +148,7 @@ A stable release must pass:
 
 ## Explicitly not complete yet
 
-Do not market or document Orbit as having Google Drive synchronization, encrypted backup, a complete second-brain relationship graph, evidence-grounded AI, adaptive local inference, or a personal companion until those systems are implemented and tested.
+Do not describe manual Google Drive backup as automatic synchronization. Phase 5 evidence-grounded retrieval, Phase 6 adaptive local inference, and Phase 7 personal companion remain unimplemented.
 
 
 ### M3.2 — encrypted local backup integration
@@ -170,4 +173,4 @@ Do not market or document Orbit as having Google Drive synchronization, encrypte
 - [x] Release signing SHA-1 output for Google Cloud Android OAuth client setup.
 - [x] Prior physical-device verification of authorization, upload, listing, restore, wrong-passphrase rejection, disconnect, and reconnect (reported passing by the project owner).\n- [ ] Rebuild the signed APK after the latest hardening changes and repeat critical Drive/restore tests.
 
-**Latest automated verification:** 70/70 regression tests passed and the production dependency audit reported 0 vulnerabilities. Drive downloads are bounded to 9 MiB, Drive API JSON responses are bounded, pagination is capped at 5,000 files, metadata and MIME type are checked, and requests omit browser credentials, disable caching, and reject redirects. These checks are not a formal security audit.\n\n**Privacy trade-off:** Orbit keeps the token only in memory; Google Play Services may maintain its own authorization cache. Reopening Orbit requires pressing Connect again, after which the SDK may silently return a token if the grant remains valid. Disconnect clears Orbit memory and asks the SDK to clear the current token, but does not claim to revoke the underlying consent grant. No background sync or refresh token is offered.
+**Latest automated verification before M4 relationship additions:** 72/72 regression tests passed and the production dependency audit reported 0 vulnerabilities. The signed APK workflow completed successfully and published Orbit v1.0.0 build 97. M4 relationship changes are being run through CI and will trigger a fresh APK build. Drive downloads are bounded to 9 MiB, Drive API JSON responses are bounded, pagination is capped at 5,000 files, metadata and MIME type are checked, and requests omit browser credentials, disable caching, and reject redirects. These checks are not a formal security audit.\n\n**Privacy trade-off:** Orbit keeps the token only in memory; Google Play Services may maintain its own authorization cache. Reopening Orbit requires pressing Connect again, after which the SDK may silently return a token if the grant remains valid. Disconnect clears Orbit memory and asks the SDK to clear the current token, but does not claim to revoke the underlying consent grant. No background sync or refresh token is offered.
