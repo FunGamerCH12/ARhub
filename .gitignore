@@ -1,7 +1,26 @@
+# Dependencies and generated platform projects
 node_modules/
 android/
 ios/
+.gradle/
+local.properties
+coverage/
+dist/
+
+# Local IDE / operating-system files
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.iml
+
+# Logs and local secrets
 *.log
+npm-debug.log*
+.env
+.env.*
+!.env.example
 *.jks
 *.keystore
 RAHASIA*
