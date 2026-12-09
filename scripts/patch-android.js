@@ -38,6 +38,15 @@ for (const permission of permissions) {
   console.log("Izin ditambahkan:", permission);
 }
 
+if (!manifest.includes("OrbitAuthorizationActivity")) {
+  must(manifest.includes("</application>"), "tag </application> tidak ditemukan di manifest");
+  manifest = manifest.replace(
+    "</application>",
+    '    <activity android:name=".OrbitAuthorizationActivity" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" />\n    </application>'
+  );
+  console.log("Activity otorisasi Google ditambahkan");
+}
+
 if (!manifest.includes("PomodoroReceiver")) {
   must(manifest.includes("</application>"), "tag </application> tidak ditemukan di manifest");
   manifest = manifest.replace(
@@ -118,6 +127,15 @@ if (process.env.KEYSTORE_PATH) {
   console.log("Tanpa kunci: build debug");
 }
 fs.writeFileSync(gradlePath, gradle);
+
+must(gradle.includes("dependencies {"), "blok dependencies tidak ditemukan");
+if (!gradle.includes("com.google.android.gms:play-services-auth")) {
+  gradle = gradle.replace(
+    "dependencies {",
+    'dependencies {\n    implementation "com.google.android.gms:play-services-auth:22.0.0"'
+  );
+  console.log("Google Identity Services SDK ditambahkan");
+}
 
 /* ---------- 5. gradle.properties ---------- */
 const propsPath = path.join(root, "android/gradle.properties");
