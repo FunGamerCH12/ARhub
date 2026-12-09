@@ -132,7 +132,7 @@ must(gradle.includes("dependencies {"), "blok dependencies tidak ditemukan");
 if (!gradle.includes("com.google.android.gms:play-services-auth")) {
   gradle = gradle.replace(
     "dependencies {",
-    'dependencies {\n    implementation "com.google.android.gms:play-services-auth:22.0.0"'
+    'dependencies {\n    implementation "com.google.android.gms:play-services-auth:21.5.1"'
   );
   console.log("Google Identity Services SDK ditambahkan");
 }
