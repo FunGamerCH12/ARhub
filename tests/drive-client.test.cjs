@@ -93,6 +93,18 @@ test("list returns only app-tagged backup metadata and never requests profile da
   assert.doesNotMatch(requested, /userinfo|people|profile/);
 });
 
+test("list excludes malformed file IDs, oversized names, and impossible sizes", async () => {
+  Drive.setAccessToken(token, 300);
+  global.fetch = async () => new Response(JSON.stringify({ files: [
+    { id: "validFile1", name: "Valid backup", mimeType: "application/json", size: "200", appProperties: { orbitBackup: "v1" } },
+    { id: "bad/id", name: "Bad ID", mimeType: "application/json", size: "200", appProperties: { orbitBackup: "v1" } },
+    { id: "validFile2", name: "x".repeat(256), mimeType: "application/json", size: "200", appProperties: { orbitBackup: "v1" } },
+    { id: "validFile3", name: "Too large", mimeType: "application/json", size: String(Drive.constants.maxBackupBytes + 1), appProperties: { orbitBackup: "v1" } }
+  ] }), { status: 200 });
+  const files = await Drive.listBackups();
+  assert.deepEqual(files.map(file => file.id), ["validFile1"]);
+});
+
 test("download validates encrypted envelope and delete checks Orbit app marker", async () => {
   Drive.setAccessToken(token, 300);
   const calls = [];
