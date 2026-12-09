@@ -25,9 +25,11 @@ Implemented:
 - Snapshot and restore support.
 - Restore journal with rollback and startup recovery.
 - Fail-closed behavior when recovery is corrupt or incomplete.
-- Backup JSON v2 with SHA-256 checksum.
-- Import support for legacy v1 backup format.
-- Regression tests for restore, rollback and recovery behavior.
+- Backup JSON v2 with SHA-256 checksum and legacy v1 import compatibility.
+- Encrypted-by-default manual copy/file export and encrypted import using Web Crypto.
+- Manual encrypted Google Drive transfer using native Google Identity Services authorization and the narrow `drive.file` scope.
+- Unified memory relationship metadata included automatically because it uses the `schoolhub.*` namespace.
+- Regression tests for restore, rollback, recovery, encryption, Drive validation, and relationship storage.
 
 Important limitations:
 - Physical storage is still browser `localStorage`.
@@ -35,7 +37,8 @@ Important limitations:
 - Restore journaling protects the multi-key restore process, not arbitrary multi-key writes.
 - Browser/app data can be lost when app data is cleared or the app is uninstalled.
 - The checksum is an integrity check, not encryption or a trusted digital signature.
-- Backup JSON is plaintext.
+- New manual copy/file exports and Drive uploads are encrypted with the Orbit envelope. Legacy plaintext backups remain importable for compatibility.
+- Google Drive is manual and user-initiated; this is not automatic synchronization.
 
 See `DATA_CORE.md` for the complete contract.
 
@@ -82,26 +85,17 @@ It does not compile generated Android project files or native Java plugins.
 
 For native Android changes, a successful APK build is mandatory before calling the change build-verified. Real-device testing is still required for storage visibility, permissions, notifications, lifecycle behavior and other Android runtime behavior.
 
-## 6. Current backup export handoff
+## 6. Native backup file export
 
-A known issue was that the app displayed a success message after triggering a browser Blob download, even though Android WebView might not have saved the file.
+The Capacitor plugin `OrbitFileSaver` writes encrypted backup JSON through Android MediaStore to `Download/Orbit/`.
 
-PR #3 is intended to fix this:
-https://github.com/FunGamerCH12/ARhub/pull/3
+- Android API 29+ is required for this direct MediaStore path; older Android versions receive a clear failure rather than a false success.
+- The plugin writes to a pending MediaStore item, finalizes it, then reads metadata back and verifies filename, byte size, and pending state before resolving success.
+- On failure, it attempts to delete the partial item.
+- The web UI does not claim that Android saved the file unless the native plugin returns a validated content URI, filename, and directory.
+- Browser fallback reports that a download was requested, not that a file was definitely saved.
 
-Proposed behavior:
-- Capacitor native plugin `OrbitFileSaver` writes JSON via Android MediaStore.
-- Expected location: `Download/Orbit/`.
-- The UI reports success only after the native plugin resolves.
-- A browser fallback must not claim that a file has been saved if it cannot verify that outcome.
-
-Status at the time this document was written:
-- PR #3 was open.
-- Its Orbit CI check had passed.
-- The PR had not yet been merged.
-- Native Java compilation through the release APK workflow and physical-device confirmation were still pending.
-
-Re-check the PR and Actions status before continuing. Review failure handling for MediaStore pending-file finalization. Never claim the export fix is shipped until the APK build succeeds and the user confirms the file is visible on-device.
+The signed APK build compiles this plugin. Device-level visibility and failure-path behavior still require manual verification.
 
 ## 7. Planned systems not yet implemented
 
