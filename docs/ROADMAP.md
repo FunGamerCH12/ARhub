@@ -44,18 +44,16 @@ Important boundary: the physical adapter still uses localStorage to preserve com
 
 Implemented:
 
-- Manual backup export in JSON format.
-- SHA-256 checksum to detect accidental corruption or changes.
-- File download and file import controls.
-- Legacy version 1 backup import.
+- Backup JSON v2 with SHA-256 integrity checksum and legacy v1 import compatibility.
+- Encrypted-by-default manual copy and file export using the Orbit AES-256-GCM envelope.
+- Encrypted import with passphrase verification before restore; legacy plaintext import remains available.
+- Android MediaStore export verification before the UI reports a successful save.
 
-Not implemented:
+Boundaries:
 
-- Encryption at rest or passphrase-encrypted export.
-- Automatic recovery across app uninstall/device loss.
-- A fully portable canonical record model.
-
-A plaintext backup must be kept private. Checksum is not encryption.
+- Encryption applies to exported backup envelopes; it is not encryption-at-rest for the app's local database.
+- Automatic recovery across app uninstall/device loss is not provided.
+- A forgotten passphrase cannot be recovered by Orbit. A checksum is not a substitute for encryption.
 
 ## Phase 3 — Google Drive
 
@@ -171,6 +169,9 @@ Do not describe manual Google Drive backup as automatic synchronization. Phase 5
 - [x] Native authorization activity-result handoff and Capacitor plugin registration.
 - [x] Settings UI for connect/disconnect, manual encrypted upload, backup listing, and restore.
 - [x] Release signing SHA-1 output for Google Cloud Android OAuth client setup.
-- [x] Prior physical-device verification of authorization, upload, listing, restore, wrong-passphrase rejection, disconnect, and reconnect (reported passing by the project owner).\n- [ ] Rebuild the signed APK after the latest hardening changes and repeat critical Drive/restore tests.
+- [x] Prior physical-device verification of authorization, upload, listing, restore, wrong-passphrase rejection, disconnect, and reconnect (reported passing by the project owner).
+- [x] Hardened M3 signed APK built and published; repeat critical Drive/restore tests on the latest APK remains a device-test gate.
 
-**Latest automated verification before M4 relationship additions:** 72/72 regression tests passed and the production dependency audit reported 0 vulnerabilities. The signed APK workflow completed successfully and published Orbit v1.0.0 build 97. M4 relationship changes are being run through CI and will trigger a fresh APK build. Drive downloads are bounded to 9 MiB, Drive API JSON responses are bounded, pagination is capped at 5,000 files, metadata and MIME type are checked, and requests omit browser credentials, disable caching, and reject redirects. These checks are not a formal security audit.\n\n**Privacy trade-off:** Orbit keeps the token only in memory; Google Play Services may maintain its own authorization cache. Reopening Orbit requires pressing Connect again, after which the SDK may silently return a token if the grant remains valid. Disconnect clears Orbit memory and asks the SDK to clear the current token, but does not claim to revoke the underlying consent grant. No background sync or refresh token is offered.
+**M3 hardening:** Drive downloads are bounded to 9 MiB, Drive API JSON responses are bounded, pagination is capped at 5,000 files, metadata and MIME type are checked, and requests omit browser credentials, disable caching, and reject redirects. These checks are not a formal security audit.
+
+**Privacy trade-off:** Orbit keeps the token only in memory; Google Play Services may maintain its own authorization cache. Reopening Orbit requires pressing Connect again, after which the SDK may silently return a token if the grant remains valid. Disconnect clears Orbit memory and asks the SDK to clear the current token, but does not claim to revoke the underlying consent grant. No background sync or refresh token is offered.
