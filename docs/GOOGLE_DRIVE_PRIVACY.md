@@ -33,4 +33,4 @@
 
 ## Current limitations and release gate
 
-The native plugin, Drive settings controls, encrypted upload, backup listing, and restore handoff are implemented in source. They are not considered production-verified until the signed APK builds and the full flow is tested on a physical Android device: first authorization, upload, listing, download/restore, cancellation, token expiry, disconnect, and reconnect.
+The project owner previously reported the core physical-device flows passing: authorization, upload, listing, restore, wrong-passphrase rejection without data mutation, disconnect, and reconnect. Latest hardening changes still require a fresh signed APK build and repeat testing of those critical flows. Latest CI passed 70/70 regression tests and the production dependency audit reported 0 vulnerabilities. This is not a formal penetration test or a guarantee of zero vulnerabilities.
