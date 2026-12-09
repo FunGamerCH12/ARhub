@@ -158,6 +158,37 @@ test("download accepts a correctly declared Content-Length", async () => {
   assert.equal(await Drive.downloadBackup("orbitFile123"), envelope);
 });
 
+test("list fails closed at the 5,000-file safety cap", async () => {
+  Drive.setAccessToken(token, 300);
+  let calls = 0;
+  global.fetch = async () => {
+    calls++;
+    const files = Array.from({ length: 100 }, (_, i) => ({
+      id: "file" + String(calls).padStart(3, "0") + String(i).padStart(3, "0"),
+      name: "Orbit backup",
+      mimeType: "application/json",
+      appProperties: { orbitBackup: "v1" }
+    }));
+    return new Response(JSON.stringify({
+      files,
+      ...(calls < 50 ? { nextPageToken: "page-" + (calls + 1) } : { nextPageToken: "page-51" })
+    }), { status: 200 });
+  };
+  await assert.rejects(Drive.listBackups(), /5.000 file/);
+  assert.equal(calls, 50);
+});
+
+test("list rejects repeated page tokens", async () => {
+  Drive.setAccessToken(token, 300);
+  let calls = 0;
+  global.fetch = async () => {
+    calls++;
+    return new Response(JSON.stringify({ files: [], nextPageToken: "same-token" }), { status: 200 });
+  };
+  await assert.rejects(Drive.listBackups(), /Pagination Google Drive tidak valid/);
+  assert.equal(calls, 2);
+});
+
 test("list follows Drive pagination and rejects duplicate page tokens", async () => {
   Drive.setAccessToken(token, 300);
   let calls = 0;
