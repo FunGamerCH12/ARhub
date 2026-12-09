@@ -136,10 +136,13 @@
       const body = JSON.parse(await readBoundedText(response, MAX_API_JSON_BYTES));
       if (!body || typeof body !== "object" || !Array.isArray(body.files) || body.files.length > 100) throw new Error("Respons daftar backup Google Drive tidak valid.");
       for (const file of body.files) {
-        if (file && typeof file.id === "string" && typeof file.name === "string" &&
+        const size = file && file.size != null ? Number(file.size) : 0;
+        if (file && typeof file.id === "string" && /^[A-Za-z0-9_-]{5,256}$/.test(file.id) &&
+            typeof file.name === "string" && file.name.length > 0 && file.name.length <= 255 &&
+            Number.isSafeInteger(size) && size >= 0 && size <= MAX_BACKUP_BYTES &&
             file.appProperties?.[APP_PROPERTY] === APP_PROPERTY_VALUE && file.mimeType === "application/json") {
           if (files.length >= MAX_LIST_FILES) throw new Error("Daftar backup melewati batas keamanan 5.000 file.");
-          files.push({ id: file.id, name: file.name, size: Number(file.size || 0), createdTime: file.createdTime || null, modifiedTime: file.modifiedTime || null });
+          files.push({ id: file.id, name: file.name, size, createdTime: file.createdTime || null, modifiedTime: file.modifiedTime || null });
         }
       }
       if (body.nextPageToken != null && (typeof body.nextPageToken !== "string" || !body.nextPageToken.length || body.nextPageToken.length > 4096)) throw new Error("Token halaman Google Drive tidak valid.");
