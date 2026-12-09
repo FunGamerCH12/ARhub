@@ -32,7 +32,7 @@ Dengan antarmuka minimalis dan pengalaman mobile-first, Orbit membantu aktivitas
 | ✅ **Task Manager** | Buat, atur, dan pantau daftar tugas. |
 | ⏱️ **Focus Timer** | Sesi fokus bergaya Pomodoro untuk membantu mengelola waktu. |
 | 📝 **Notes** | Simpan ide, catatan, dan informasi penting. |
-| 🔎 **Pencarian Terpadu** | Temukan tugas, catatan, transaksi, rutinitas, target, dan prioritas dari satu tempat. |
+| 🔎 **Pencarian & Memori Terpadu** | Cari lintas fitur dan hubungkan tugas, catatan, transaksi, rutinitas, target, serta prioritas. |
 | 🔁 **Routine Tracker** | Bangun rutinitas dan pantau konsistensi. |
 | 💰 **Finance Tracker** | Catat pemasukan, pengeluaran, dan anggaran. |
 | 🎯 **90-Day Goals** | Susun target jangka menengah dan pantau perkembangannya. |
@@ -62,11 +62,12 @@ Dukungan Android mencakup:
 
 - Data utama disimpan secara lokal pada perangkat.
 - Modul utama mulai menggunakan Orbit Data Core sebagai kontrak penyimpanan bersama.
-- Backup manual versi 2 memiliki checksum SHA-256 untuk mendeteksi perubahan atau kerusakan yang tidak disengaja; checksum bukan enkripsi atau tanda tangan keamanan.
-- Backup versi 1 tetap didukung agar data lama dapat dipulihkan.
-- Backup manual dapat disalin atau diekspor sebagai file JSON, lalu diimpor kembali.
-- Backup manual saat ini masih berupa JSON biasa. Simpan di tempat aman dan jangan mengirimkannya ke layanan lain jika tidak ingin isi datanya diketahui.
-- Penyimpanan fisik saat ini masih memakai `localStorage` untuk kompatibilitas dengan aplikasi yang sudah ada. Migrasi ke IndexedDB/SQLite dan backup Google Drive terenkripsi belum termasuk dalam perubahan ini.
+- Data utama tetap lokal pada perangkat dan menggunakan Orbit Data Core di atas `localStorage` untuk menjaga kompatibilitas instalasi lama.
+- Backup lokal baru dienkripsi secara default saat disalin atau diekspor; backup JSON lama tetap dapat diimpor untuk kompatibilitas.
+- Enkripsi menggunakan AES-256-GCM dan PBKDF2-HMAC-SHA-256. Passphrase tidak disimpan; kehilangan passphrase berarti backup terenkripsi tidak dapat dipulihkan.
+- Google Drive bersifat opsional dan manual. Data dienkripsi di perangkat sebelum diunggah; Orbit hanya meminta scope `drive.file` dan tidak menyimpan profil akun Google atau token secara persisten.
+- Checksum SHA-256 pada format backup mendeteksi kerusakan/perubahan yang tidak disengaja; checksum bukan pengganti enkripsi atau tanda tangan digital.
+- Memori terpadu menyimpan hubungan antar-record di bawah namespace `schoolhub.*`, sehingga ikut dalam snapshot dan backup yang sudah ada.
 - Kontrak, format backup, mekanisme pemulihan, dan kebijakan kompatibilitas dijelaskan di [docs/DATA_CORE.md](docs/DATA_CORE.md).
 - Status implementasi dan tahapan pengembangan berikutnya tercatat di [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -91,10 +92,11 @@ ARhub/
 │   ├── index.html     # Struktur aplikasi
 │   ├── app.js         # Logika utama
 │   ├── data-core.js   # Kontrak penyimpanan, backup, dan pemulihan
-│   ├── records.js     # Proyeksi record kanonik (baca-saja, belum dipakai UI)
+│   ├── records.js     # Proyeksi record kanonik (baca-saja)
+│   ├── memory.js      # Hubungan antar-record memori terpadu
 │   ├── daily.js       # Fitur aktivitas harian
 │   ├── routine.js     # Pengelolaan rutinitas
-│   ├── native.js      # Aksi cepat, pencarian, integrasi Android
+│   ├── native.js      # Aksi cepat, pencarian, relasi memori, integrasi Android
 │   ├── i18n.js        # Bahasa dan tema
 │   ├── style.css      # Gaya dasar
 │   └── theme.css      # Tema dan penyesuaian tampilan
