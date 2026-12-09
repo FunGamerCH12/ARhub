@@ -19,7 +19,7 @@ This roadmap is the implementation record, not a promise that every planned capa
 | 0 | Repository audit and product/architecture decisions | Static audit completed; not a formal security audit or full device test |
 | 1 | Data Core foundation | Implemented: version metadata, shared adapter, restore journal, fail-closed recovery |
 | 2 | Local backup and portability | Implemented: JSON v2, SHA-256 integrity check, v1 import compatibility, file import/export |
-| 3 | Google Drive backup | In progress: encrypted local backup and restore are implemented and device-tested; Drive REST client is implemented and under CI validation; external-browser OAuth and device verification remain open |
+| 3 | Google Drive backup | Native authorization and manual encrypted Drive transfer implemented in source; signed build and physical-device verification pending |
 | 4 | Unified Memory | Partial: cross-feature search covers tasks, notes, transactions, routines, goals, and priorities. A read-only canonical record projection and its contract (`RECORD_CONTRACT.md`) exist and feed unified search; evidence citations and relationships are not implemented |
 | 5 | Context and Evidence Engine | Not implemented |
 | 6 | Adaptive Local AI | Not implemented; runtime and optional model packages require device testing |
@@ -70,7 +70,7 @@ A plaintext backup must be kept private. Checksum is not encryption.
 - Legacy plaintext backup files remain unchanged and importable through the existing path.
 - Automated tests cover round-trip, randomized parameters, wrong passphrase, tampering, malformed envelope, unsupported parameters, and legacy payload compatibility.
 
-Remaining M3 work includes UI integration, Android WebView performance/device testing, OAuth, and Drive transfer. See `BACKUP_SECURITY.md`.
+M3.2 is integrated into the settings UI. Android WebView performance and device regression checks remain release gates. See `BACKUP_SECURITY.md`.
 
 Planned behavior:
 
@@ -157,14 +157,17 @@ Do not market or document Orbit as having Google Drive synchronization, encrypte
 - [ ] Android WebView device test for export, copy, import, wrong passphrase, and legacy restore.
 
 
-### M3.3.1 — Google Drive REST client (implemented; OAuth pending)
+### M3.3 — Google Drive native authorization and transfer (source implemented; device verification pending)
 
 - [x] In-memory-only access-token holder; no persistent token or account-profile storage.
 - [x] Drive API client for listing Orbit-tagged backups, uploading, downloading, and guarded deletion.
 - [x] Rejects plaintext backup payloads; upload accepts only Orbit encrypted-envelope JSON.
 - [x] Uses the narrow `drive.file` scope; no profile, email, contacts, or People API calls.
 - [x] Unit tests for token lifecycle, encrypted-only upload, list, download, delete, and HTTP 401.
-- [ ] External-browser OAuth authorization-code + PKCE and Android return-to-app flow.
-- [ ] OAuth client configuration in Google Cloud Console and physical-device validation.
+- [x] Native Google Identity Services AuthorizationClient integration; no embedded WebView or custom OAuth screen.
+- [x] Native authorization activity-result handoff and Capacitor plugin registration.
+- [x] Settings UI for connect/disconnect, manual encrypted upload, backup listing, and restore.
+- [x] Release signing SHA-1 output for Google Cloud Android OAuth client setup.
+- [ ] Signed APK build and physical-device verification of consent, upload, listing, restore, cancel, expiry, disconnect, and reconnect.
 
-**Privacy trade-off:** access tokens exist only in memory. Closing Orbit, restarting the app, or token expiry requires the user to connect again. No background sync or silent refresh is offered.
+**Privacy trade-off:** Orbit keeps the token only in memory; Google Play Services may maintain its own authorization cache. Reopening Orbit requires pressing Connect again, after which the SDK may silently return a token if the grant remains valid. Disconnect clears Orbit memory and asks the SDK to clear the current token, but does not claim to revoke the underlying consent grant. No background sync or refresh token is offered.
