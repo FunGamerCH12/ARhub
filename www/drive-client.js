@@ -16,6 +16,7 @@
   const MAX_BACKUP_BYTES = 9 * 1024 * 1024;
   const MAX_CIPHERTEXT_BYTES = 6 * 1024 * 1024 + 16;
   const MAX_LIST_FILES = 5000;
+  const MAX_API_JSON_BYTES = 1024 * 1024;
   let accessToken = null;
   let expiresAt = 0;
 
@@ -81,7 +82,7 @@
     if (response.status === 401) { clearSession(); throw new Error("Sesi Google kedaluwarsa atau dicabut. Hubungkan ulang."); }
     if (!response.ok) {
       let detail = "";
-      try { detail = (await response.json()).error?.message || ""; } catch {}
+      try { detail = (JSON.parse(await readBoundedText(response, 64 * 1024))).error?.message || ""; } catch {}
       throw new Error(detail ? "Google Drive: " + detail : "Permintaan Google Drive gagal (" + response.status + ").");
     }
     return response;
@@ -132,8 +133,8 @@
       });
       if (pageToken) params.set("pageToken", pageToken);
       const response = await apiRequest(API + "?" + params.toString());
-      const body = await response.json();
-      if (!Array.isArray(body.files)) throw new Error("Respons daftar backup Google Drive tidak valid.");
+      const body = JSON.parse(await readBoundedText(response, MAX_API_JSON_BYTES));
+      if (!body || typeof body !== "object" || !Array.isArray(body.files) || body.files.length > 100) throw new Error("Respons daftar backup Google Drive tidak valid.");
       for (const file of body.files) {
         if (file && typeof file.id === "string" && typeof file.name === "string" &&
             file.appProperties?.[APP_PROPERTY] === APP_PROPERTY_VALUE && file.mimeType === "application/json") {
@@ -141,8 +142,10 @@
           if (files.length >= MAX_LIST_FILES) return files;
         }
       }
-      pageToken = typeof body.nextPageToken === "string" && body.nextPageToken.length <= 4096 ? body.nextPageToken : null;
+      if (body.nextPageToken != null && (typeof body.nextPageToken !== "string" || !body.nextPageToken.length || body.nextPageToken.length > 4096)) throw new Error("Token halaman Google Drive tidak valid.");
+      pageToken = body.nextPageToken || null;
       if (pageToken && seenTokens.has(pageToken)) throw new Error("Pagination Google Drive tidak valid.");
+      if (pageToken && files.length >= MAX_LIST_FILES) throw new Error("Daftar backup terlalu besar; hapus backup lama atau persempit daftar.");
       if (pageToken) seenTokens.add(pageToken);
     } while (pageToken);
     return files;
@@ -153,7 +156,7 @@
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
     const metadata = { name: "Orbit-backup-" + stamp + ".json", mimeType: "application/json", appProperties: { [APP_PROPERTY]: APP_PROPERTY_VALUE } };
     const createdResponse = await apiRequest(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(metadata) });
-    const created = await createdResponse.json();
+    const created = JSON.parse(await readBoundedText(createdResponse, MAX_API_JSON_BYTES));
     if (!created || typeof created.id !== "string" || !/^[A-Za-z0-9_-]{5,256}$/.test(created.id)) throw new Error("Google Drive tidak mengembalikan ID file backup yang valid.");
     try {
       await apiRequest(UPLOAD_API + "/" + encodeURIComponent(created.id) + "?uploadType=media", { method: "PATCH", headers: { "Content-Type": "application/json; charset=UTF-8" }, body: envelopeText });
@@ -166,7 +169,7 @@
 
   async function getOwnedBackupMetadata(fileId) {
     const response = await apiRequest(API + "/" + encodeURIComponent(fileId) + "?fields=id,mimeType,appProperties");
-    const metadata = await response.json();
+    const metadata = JSON.parse(await readBoundedText(response, MAX_API_JSON_BYTES));
     if (!metadata || metadata.id !== fileId || metadata.mimeType !== "application/json" || metadata.appProperties?.[APP_PROPERTY] !== APP_PROPERTY_VALUE) throw new Error("File tidak dikenali sebagai backup Orbit.");
     return metadata;
   }
