@@ -114,3 +114,20 @@ test("home inline add controls override generic input and empty-card surfaces", 
   assert.match(theme, /#home \.upcoming-list \.empty-state[\s\S]*?background: transparent !important/);
   assert.match(theme, /#home \.upcoming-list \.small-action[\s\S]*?min-height: 44px !important/);
 });
+
+
+test("backup UI defaults to encrypted export and preserves legacy import", () => {
+  assert.match(html, /Cadangan baru dienkripsi dengan AES-256-GCM/);
+  assert.match(app, /collectEncryptedBackup\(passphrase\)/);
+  assert.match(app, /await window\.OrbitBackupCrypto\.decrypt\(parsed, passphrase\)/);
+  assert.match(app, /parsed\.app === "orbit-encrypted-backup"/);
+  assert.match(app, /parsed\.app === "orbit" && supportedVersion/);
+  assert.match(app, /requestBackupPassphrase\(true\)/);
+  assert.match(app, /requestBackupPassphrase\(false\)/);
+});
+
+test("encrypted backup passphrases are transient and confirmed before export", () => {
+  assert.match(app, /value !== second\.input\.value/);
+  assert.match(app, /Passphrase tidak disimpan oleh aplikasi/);
+  assert.doesNotMatch(app, /localStorage\.(?:setItem|getItem)\([^\n]*passphrase/i);
+});
