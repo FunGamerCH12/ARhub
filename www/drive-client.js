@@ -35,6 +35,12 @@
     return true;
   }
 
+  function takeAccessTokenForDisconnect() {
+    const token = hasSession() ? accessToken : null;
+    clearSession();
+    return token;
+  }
+
   function hasSession() {
     if (!accessToken || Date.now() >= expiresAt) {
       clearSession();
@@ -165,6 +171,7 @@
     setAccessToken,
     hasSession,
     clearSession,
+    takeAccessTokenForDisconnect,
     listBackups,
     uploadBackup,
     downloadBackup,
