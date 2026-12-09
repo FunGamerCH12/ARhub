@@ -2675,8 +2675,8 @@ async function downloadBackupFile() {
 
 async function importBackupFile(file) {
   if (!file) return;
-  if (file.size > 6 * 1024 * 1024) {
-    showBackupMessage("File cadangan terlalu besar. Batasnya 6 MB.");
+  if (file.size > 9 * 1024 * 1024) {
+    showBackupMessage("File cadangan terlalu besar. Batasnya 9 MB.");
     return;
   }
   try {
@@ -2794,7 +2794,7 @@ async function restoreBackup(rawInput) {
   let raw = typeof rawInput === "string" ? rawInput.trim() : document.getElementById("backup-text").value.trim();
   let parsed = null;
   try {
-    if (raw.length > 6 * 1024 * 1024) throw new Error("Cadangan terlalu besar");
+    if (raw.length > 9 * 1024 * 1024) throw new Error("Cadangan terlalu besar");
     parsed = JSON.parse(raw);
   } catch (error) {
     parsed = null;
