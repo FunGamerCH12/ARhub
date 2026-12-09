@@ -43,15 +43,17 @@ AES-GCM authenticates both the ciphertext and the fixed additional authenticated
 
 Existing plaintext JSON backup v1/v2 files remain importable through the existing flow. M3.1 does not rewrite, encrypt in place, delete, or silently migrate old backups. The encrypted envelope is a distinct format and must be detected explicitly by the future import flow.
 
-## Remaining work
+## Current verification and remaining gates
 
-1. Add user-facing passphrase creation and confirmation.
-2. Integrate encrypted export while retaining explicit legacy plaintext import.
-3. Integrate encrypted import and passphrase retry without mutating app data before decryption and existing backup validation complete.
-4. Test Android WebView Web Crypto availability and performance on target devices.
-5. Add Google OAuth, minimal Drive scope, upload/download, retention, disconnect, and restore flows in later M3 stages.
+- [x] Encrypted local export/import and legacy plaintext import are integrated.
+- [x] Google Drive manual upload, list, download/restore, disconnect, and reconnect are integrated using the narrow drive.file scope.
+- [x] Physical-device flows were reported passing by the project owner before the latest hardening changes.
+- [x] Latest automated CI: 70/70 regression tests passed; production dependency audit reported 0 vulnerabilities.
+- [ ] Rebuild the signed APK after the latest hardening changes and repeat the critical on-device Drive and restore flows.
 
-Do not describe M3 as complete until those integrations, security review, automated tests, APK build, and on-device restore tests pass.
+The latest hardening adds bounded streaming downloads (9 MiB envelope limit), strict encrypted-envelope parameter checks, bounded Drive API JSON responses (1 MiB; 64 KiB for API error details), pagination with a 5,000-file safety cap, metadata/MIME verification before download or delete, credentials: omit, cache: no-store, redirect rejection, and cleanup of incomplete upload records where possible. The native plugin avoids forwarding raw Google SDK exception objects to JavaScript.
+
+These controls reduce specific resource-exhaustion, malformed-response, and accidental data-exposure risks. They are not a formal third-party security audit and do not establish zero vulnerabilities.
 
 ## M3.2 — UI integration
 
