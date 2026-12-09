@@ -73,14 +73,15 @@ test("download validates encrypted envelope and delete checks Orbit app marker",
   const calls = [];
   global.fetch = async (url, options) => {
     calls.push({ url: String(url), options });
-    if (calls.length === 1) return new Response(envelope, { status: 200 });
-    if (calls.length === 2) return new Response(JSON.stringify({ id: "orbitFile123", appProperties: { orbitBackup: "v1" } }), { status: 200 });
-    if (calls.length === 3) return new Response(null, { status: 204 });
+    if (calls.length === 1) return new Response(JSON.stringify({ id: "orbitFile123", appProperties: { orbitBackup: "v1" } }), { status: 200 });
+    if (calls.length === 2) return new Response(envelope, { status: 200 });
+    if (calls.length === 3) return new Response(JSON.stringify({ id: "orbitFile123", appProperties: { orbitBackup: "v1" } }), { status: 200 });
+    if (calls.length === 4) return new Response(null, { status: 204 });
     throw new Error("Unexpected request");
   };
   assert.equal(await Drive.downloadBackup("orbitFile123"), envelope);
   assert.equal(await Drive.deleteBackup("orbitFile123"), true);
-  assert.equal(calls[2].options.method, "DELETE");
+  assert.equal(calls[3].options.method, "DELETE");
 });
 
 test("401 clears the in-memory session", async () => {
@@ -88,4 +89,17 @@ test("401 clears the in-memory session", async () => {
   global.fetch = async () => new Response("{}", { status: 401 });
   await assert.rejects(Drive.listBackups(), /kedaluwarsa/);
   assert.equal(Drive.hasSession(), false);
+});
+
+
+test("download and delete reject Drive files not tagged as Orbit backups", async () => {
+  Drive.setAccessToken(token, 300);
+  let calls = 0;
+  global.fetch = async () => {
+    calls++;
+    return new Response(JSON.stringify({ id: "otherFile123", appProperties: { otherApp: "v1" } }), { status: 200 });
+  };
+  await assert.rejects(Drive.downloadBackup("otherFile123"), /tidak dikenali sebagai backup Orbit/);
+  await assert.rejects(Drive.deleteBackup("otherFile123"), /tidak dikenali sebagai backup Orbit/);
+  assert.equal(calls, 2);
 });
