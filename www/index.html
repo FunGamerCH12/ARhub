@@ -371,14 +371,14 @@
         <section class="fin-card">
           <div class="fin-card-head"><div><span class="section-kicker">DATA</span><h2>Cadangan</h2></div></div>
           <p class="fin-note">Data tersimpan di HP ini. Salin cadangan sebelum menghapus atau memasang ulang aplikasi.</p>
-          <p class="fin-hint">File JSON cadangan saat ini belum dienkripsi. SHA-256 hanya mendeteksi perubahan atau kerusakan, bukan menyembunyikan isi data. Simpan file di tempat pribadi dan jangan bagikan jika berisi informasi sensitif.</p>
+          <p class="fin-hint">Cadangan baru dienkripsi dengan AES-256-GCM. Buat passphrase minimal 12 karakter saat menyalin atau mengunduh. Backup lama tanpa enkripsi tetap dapat diimpor.</p>
           <textarea id="backup-text" aria-label="Isi cadangan JSON" class="set-textarea" rows="4" placeholder="Cadangan muncul di sini. Untuk memulihkan, tempel teks cadangan di sini." spellcheck="false"></textarea>
           <div class="set-buttons">
-            <button type="button" class="set-btn primary" id="backup-copy">Salin cadangan</button>
+            <button type="button" class="set-btn primary" id="backup-copy">Salin backup terenkripsi</button>
             <button type="button" class="set-btn" id="backup-restore">Pulihkan dari teks</button>
           </div>
           <div class="set-buttons">
-            <button type="button" class="set-btn" id="backup-download">Unduh file JSON</button>
+            <button type="button" class="set-btn" id="backup-download">Unduh backup terenkripsi</button>
             <button type="button" class="set-btn" id="backup-import-open">Impor file JSON</button>
             <input type="file" id="backup-file" accept=".json,application/json" hidden>
           </div>
