@@ -9,7 +9,8 @@ This document describes the implementation currently shipped in the Orbit 1.0 fo
 - Physical adapter: browser `localStorage`
 - Primary data namespace: `schoolhub.*`
 - Cloud backup: not implemented
-- Backup encryption: not implemented
+- Encrypted backup primitive: implemented in `www/backup-crypto.js` (M3.1); not yet integrated into user-facing export/import
+- Existing manual JSON export: still plaintext
 
 The Data Core is a stable application-facing contract, not a claim that the current physical database is permanent. A later release may replace the adapter with IndexedDB, SQLite, or another store without changing feature modules' data contract.
 
@@ -113,8 +114,8 @@ Version 1 of the Data Core schema is unchanged. The following additive migration
 
 - localStorage remains the physical store for compatibility with existing Orbit installations.
 - Browser storage can be cleared by uninstalling the app, clearing app data, or browser/site-data cleanup. A local snapshot is not a substitute for an external backup.
-- Manual JSON backups are not encrypted.
-- Google Drive OAuth, encrypted cloud backup, retention policy, and key recovery are not implemented yet.
+- Existing manual JSON backups are still plaintext. The M3.1 encryption primitive is separate and is not yet used by the current export/import UI.
+- Google Drive OAuth, encrypted cloud backup integration, retention policy, and user-facing passphrase flow are not implemented yet. M3.1 supplies only the tested encryption primitive; forgotten passphrases cannot be recovered.
 - `RECORD_CONTRACT.md` documents how current records map to a canonical envelope (read-only, no migration).
 - Data Core currently versions the adapter and data contract; a full canonical record model and cross-key transaction engine remain future work.
 - Device-level restore, low-storage, abrupt process termination, and WebView-specific download behavior still require real Android testing.
