@@ -90,7 +90,7 @@
 
   async function readBoundedText(response, limit) {
     const declared = response.headers.get("content-length");
-    if (declared && (!/^\\d+$/.test(declared) || Number(declared) > limit)) {
+    if (declared && (!/^\d+$/.test(declared) || Number(declared) > limit)) {
       try { await response.body?.cancel(); } catch {}
       throw new Error("Backup Drive melebihi batas ukuran.");
     }
