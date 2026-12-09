@@ -31,7 +31,7 @@ test("Drive client keeps access token in memory and disconnect clears it", () =>
 
 test("Drive client rejects malformed or plaintext backups before upload", async () => {
   Drive.setAccessToken(token, 300);
-  await assert.rejects(Drive.uploadBackup(JSON.stringify({ app: "orbit", data: {} })), /Hanya backup Orbit terenkripsi/);
+  await assert.rejects(Drive.uploadBackup(JSON.stringify({ app: "orbit", data: {} })), /Parameter enkripsi backup Orbit/);
 });
 
 test("upload sends only encrypted payload and tags the file for app-only discovery", async () => {
@@ -75,7 +75,7 @@ test("download validates encrypted envelope and delete checks Orbit app marker",
   const calls = [];
   global.fetch = async (url, options) => {
     calls.push({ url: String(url), options });
-    if (calls.length === 1) return new Response(JSON.stringify({ id: "orbitFile123", appProperties: { orbitBackup: "v1" } }), { status: 200 });
+    if (calls.length === 1) return new Response(JSON.stringify({ id: "orbitFile123", mimeType: "application/json", appProperties: { orbitBackup: "v1" } }), { status: 200 });
     if (calls.length === 2) return new Response(envelope, { status: 200 });
     if (calls.length === 3) return new Response(JSON.stringify({ id: "orbitFile123", appProperties: { orbitBackup: "v1" } }), { status: 200 });
     if (calls.length === 4) return new Response(null, { status: 204 });
