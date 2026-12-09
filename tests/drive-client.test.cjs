@@ -7,7 +7,7 @@ const envelope = JSON.stringify({
   version: 1,
   kdf: { name: "PBKDF2", hash: "SHA-256", iterations: 600000, salt: "AAAAAAAAAAAAAAAAAAAAAA==" },
   cipher: { name: "AES-GCM", tagLength: 128, iv: "AAAAAAAAAAAAAAAA" },
-  ciphertext: "AQIDBA=="
+  ciphertext: "AAAAAAAAAAAAAAAAAAAAAA=="
 });
 const token = "test-access-token-12345678901234567890";
 const originalFetch = global.fetch;
@@ -59,7 +59,7 @@ test("list returns only app-tagged backup metadata and never requests profile da
   global.fetch = async (url) => {
     requested = String(url);
     return new Response(JSON.stringify({ files: [
-      { id: "orbitFile123", name: "Orbit-backup.json", size: "500", modifiedTime: "2026-12-09T00:00:00Z" }
+      { id: "orbitFile123", name: "Orbit-backup.json", mimeType: "application/json", appProperties: { orbitBackup: "v1" }, size: "500", modifiedTime: "2026-12-09T00:00:00Z" }
     ] }), { status: 200 });
   };
   const files = await Drive.listBackups();
@@ -104,4 +104,48 @@ test("download and delete reject Drive files not tagged as Orbit backups", async
   await assert.rejects(Drive.downloadBackup("otherFile123"), /tidak dikenali sebagai backup Orbit/);
   await assert.rejects(Drive.deleteBackup("otherFile123"), /tidak dikenali sebagai backup Orbit/);
   assert.equal(calls, 2);
+});
+
+
+test("download enforces streaming byte limit even without Content-Length", async () => {
+  Drive.setAccessToken(token, 300);
+  let calls = 0;
+  global.fetch = async () => {
+    calls++;
+    if (calls === 1) return new Response(JSON.stringify({ id: "orbitFile123", mimeType: "application/json", appProperties: { orbitBackup: "v1" } }), { status: 200 });
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new Uint8Array(Drive.constants.maxBackupBytes));
+        controller.enqueue(new Uint8Array([1]));
+        controller.close();
+      }
+    });
+    return new Response(stream, { status: 200 });
+  };
+  await assert.rejects(Drive.downloadBackup("orbitFile123"), /melebihi batas ukuran/);
+});
+
+test("download rejects malformed envelope parameters before returning content", async () => {
+  Drive.setAccessToken(token, 300);
+  let calls = 0;
+  global.fetch = async () => {
+    calls++;
+    if (calls === 1) return new Response(JSON.stringify({ id: "orbitFile123", mimeType: "application/json", appProperties: { orbitBackup: "v1" } }), { status: 200 });
+    return new Response(JSON.stringify({ app: "orbit-encrypted-backup", version: 1, kdf: { name: "PBKDF2", hash: "SHA-256", iterations: 1, salt: "bad" }, cipher: {}, ciphertext: "bad" }), { status: 200 });
+  };
+  await assert.rejects(Drive.downloadBackup("orbitFile123"), /Parameter enkripsi/);
+});
+
+test("list follows Drive pagination and rejects duplicate page tokens", async () => {
+  Drive.setAccessToken(token, 300);
+  let calls = 0;
+  global.fetch = async url => {
+    calls++;
+    if (calls === 1) return new Response(JSON.stringify({ files: [], nextPageToken: "page-two" }), { status: 200 });
+    assert.match(String(url), /pageToken=page-two/);
+    return new Response(JSON.stringify({ files: [{ id: "orbitFile456", name: "Orbit-backup-2.json", mimeType: "application/json", appProperties: { orbitBackup: "v1" } }] }), { status: 200 });
+  };
+  const files = await Drive.listBackups();
+  assert.equal(calls, 2);
+  assert.equal(files[0].id, "orbitFile456");
 });
