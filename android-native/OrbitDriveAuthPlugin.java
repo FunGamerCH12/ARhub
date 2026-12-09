@@ -38,7 +38,7 @@ public class OrbitDriveAuthPlugin extends Plugin {
                         resolveToken(call, result);
                     }
                 })
-                .addOnFailureListener(error -> reject(call, "Google tidak dapat memberikan izin Drive. " + safeMessage(error), error));
+                .addOnFailureListener(error -> reject(call, "Google tidak dapat memberikan izin Drive. " + safeMessage(error)));
     }
 
     @ActivityCallback
@@ -67,7 +67,7 @@ public class OrbitDriveAuthPlugin extends Plugin {
         Identity.getAuthorizationClient(getActivity())
                 .clearToken(ClearTokenRequest.builder().setToken(token).build())
                 .addOnSuccessListener(ignored -> call.resolve())
-                .addOnFailureListener(error -> reject(call, "Cache token Google tidak berhasil dibersihkan. " + safeMessage(error), error));
+                .addOnFailureListener(error -> reject(call, "Cache token Google tidak berhasil dibersihkan. " + safeMessage(error)));
     }
 
     private void resolveToken(PluginCall call, AuthorizationResult result) {
