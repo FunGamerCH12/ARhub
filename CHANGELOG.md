@@ -41,6 +41,7 @@ Format mengikuti prinsip Keep a Changelog dan menggunakan Semantic Versioning.
 - Area sentuh kontrol utama diseragamkan hingga minimal 48px dan dukungan reduced-motion dipertahankan.
 
 ### Fixed
+- Merapikan kontrol **Tambah prioritas** dan keadaan kosong **Tugas** di Beranda: input menyatu dalam satu permukaan, tombol tambah punya ukuran dan state yang konsisten, serta border kartu kosong ganda dihilangkan.
 - Ekspor JSON Android kini memverifikasi metadata dan ukuran file melalui MediaStore sebelum mengembalikan status sukses; APK tidak lagi diam-diam memakai jalur unduhan browser saat plugin native tidak tersedia.
 - Antarmuka hanya menampilkan sukses jika respons native berisi URI `content://`, nama file yang diminta, dan direktori `Download/Orbit` yang sesuai.
 

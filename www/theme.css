@@ -545,3 +545,107 @@ input[type="search"] {
 .notes-search-wrap input[type="search"]::-webkit-search-cancel-button {
   -webkit-appearance: none;
 }
+
+/* ----- Finishing: inline add-priority control ----- */
+/* The global input:not(...) rule gives text inputs an inset background.
+   Override it explicitly here so the field reads as one composed control. */
+#home .dl-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+  margin-top: 10px;
+  padding: 4px 5px 4px 14px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  border-top: 1px solid var(--border);
+  background: var(--inset);
+  transition: border-color .16s ease, background-color .16s ease;
+}
+#home .dl-add:focus-within {
+  border-color: rgb(var(--accent-rgb) / .34);
+  background: var(--raised);
+}
+#home .dl-add input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px !important;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 0;
+  outline: 0;
+  background: transparent !important;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  box-shadow: none;
+}
+#home .dl-add input::placeholder {
+  color: var(--muted);
+  opacity: .9;
+}
+#home .dl-add .dl-plus {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--text-2) !important;
+  transition: background-color .16s ease, color .16s ease;
+}
+#home .dl-add .dl-plus:active {
+  background: var(--accent);
+  color: var(--on-accent) !important;
+}
+
+/* ----- Finishing: empty task summary ----- */
+/* Remove the second nested card created by the global .empty-state rule. */
+#home .upcoming-list .empty-state {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 0;
+  padding: 14px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  text-align: left;
+}
+#home .upcoming-list .empty-state strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+#home .upcoming-list .empty-state p,
+#home .upcoming-list .empty-icon {
+  display: none !important;
+}
+#home .upcoming-list .small-action {
+  flex: 0 0 auto;
+  min-height: 44px !important;
+  padding: 0 15px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--raised);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+@media (max-width: 380px) {
+  #home .upcoming-list .empty-state { gap: 8px; }
+  #home .upcoming-list .small-action { padding-inline: 11px; font-size: 12px; }
+}
+
