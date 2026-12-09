@@ -33,4 +33,4 @@
 
 ## Current limitations and release gate
 
-The project owner previously reported the core physical-device flows passing: authorization, upload, listing, restore, wrong-passphrase rejection without data mutation, disconnect, and reconnect. Latest hardening changes still require a fresh signed APK build and repeat testing of those critical flows. Latest CI passed 70/70 regression tests and the production dependency audit reported 0 vulnerabilities. This is not a formal penetration test or a guarantee of zero vulnerabilities.
+The project owner previously reported the core physical-device flows passing: authorization, upload, listing, restore, wrong-passphrase rejection without data mutation, disconnect, and reconnect. The hardened M3 release APK build succeeded and was published as Orbit v1.0.0 build 97. Those flows still need a focused retest on that APK because the earlier device test predates the hardening changes. Automated tests and a dependency audit are not a formal penetration test or a guarantee of zero vulnerabilities.
