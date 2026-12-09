@@ -12,7 +12,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
 import com.google.android.gms.auth.api.identity.AuthorizationResult;
 import com.google.android.gms.auth.api.identity.Identity;
-import com.google.android.gms.auth.api.identity.RevokeAccessRequest;
+import com.google.android.gms.auth.api.identity.ClearTokenRequest;
 import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.common.api.Scope;
 
@@ -59,10 +59,15 @@ public class OrbitDriveAuthPlugin extends Plugin {
 
     @PluginMethod
     public void disconnect(PluginCall call) {
+        String token = call.getString("accessToken");
+        if (token == null || token.length() < 20) {
+            call.reject("Token lokal tidak tersedia untuk memutus sesi.");
+            return;
+        }
         Identity.getAuthorizationClient(getActivity())
-                .revokeAccess(RevokeAccessRequest.builder().build())
+                .clearToken(ClearTokenRequest.builder().setToken(token).build())
                 .addOnSuccessListener(ignored -> call.resolve())
-                .addOnFailureListener(error -> reject(call, "Izin Google Drive tidak berhasil dicabut. " + safeMessage(error), error));
+                .addOnFailureListener(error -> reject(call, "Cache token Google tidak berhasil dibersihkan. " + safeMessage(error), error));
     }
 
     private void resolveToken(PluginCall call, AuthorizationResult result) {
