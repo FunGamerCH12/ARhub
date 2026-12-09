@@ -19,6 +19,25 @@ nvStyle.textContent = `.nv-q{display:grid;grid-template-columns:repeat(4,minmax(
 .nv-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .nv-chips button{padding:6px 12px;border:1px solid var(--border,rgba(255,255,255,.09));border-radius:999px;background:var(--card,#202020);color:var(--text,#f0efed);font:inherit;font-size:13px}
 .nv-row button{padding-block:11px;margin-block:-11px}
+.nv-memory-panel{margin-top:14px;padding:14px;border:1px solid var(--border,rgba(255,255,255,.1));border-radius:18px;background:var(--card,#202020)}
+.nv-memory-panel[hidden]{display:none}
+.nv-memory-head,.nv-memory-link,.nv-memory-result{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nv-memory-head{margin-bottom:12px}
+.nv-memory-head div{display:grid;gap:3px;min-width:0}
+.nv-memory-head strong{font-size:14px;overflow-wrap:anywhere}
+.nv-memory-head button,.nv-memory-link button,.nv-memory-clean{border:0;background:none;color:var(--muted,#aaa);font:inherit;font-size:12px}
+.nv-memory-links{display:grid;gap:8px}
+.nv-memory-link{padding:8px 0;border-bottom:1px solid var(--border,rgba(255,255,255,.08));font-size:13px}
+.nv-memory-link span{overflow-wrap:anywhere}
+.nv-memory-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.nv-memory-add select{min-width:0;padding:10px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:12px;background:var(--bg,#191919);color:var(--text,#eee);font:inherit;font-size:12px}
+.nv-memory-add select:first-child{grid-column:1/-1}
+.nv-memory-add button{grid-column:1/-1;padding:11px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:12px;background:var(--card,#202020);color:var(--text,#eee);font:inherit}
+.nv-memory-clean{margin-top:10px;text-decoration:underline}
+.nv-memory-result{padding:8px 0;border-bottom:1px solid var(--border,rgba(255,255,255,.08))}
+.nv-memory-open{display:grid!important;gap:3px!important;flex:1;text-align:left!important;min-width:0}
+.nv-memory-open span{overflow-wrap:anywhere}
+.nv-memory-manage{padding:8px 10px!important;border:1px solid var(--border,rgba(255,255,255,.12))!important;border-radius:10px!important;font-size:12px!important;color:var(--text,#eee)!important}
 @keyframes nvx-in{from{opacity:0;transform:translateY(8px)}}
 @keyframes nvx-up{from{transform:translateY(100%)}}`;
 document.head.append(nvStyle);
@@ -80,20 +99,121 @@ window.confirmDelete = () => {
 function openSearch() {
   const input = h("input", { type: "search", placeholder: L("Cari di Orbit: tugas, catatan, uang, rutinitas...", "Search Orbit: tasks, notes, money, routines...") });
   const list = h("div", { className: "nv-res" });
+  const panel = h("section", { className: "nv-memory-panel", hidden: true });
   const close = () => ov.remove();
-  const ov = h("div", { className: "nv-search" }, h("div", { className: "nv-sheet" }, h("div", { className: "nv-bar" }, input, h("button", { textContent: L("Tutup", "Close"), onclick: close })), list));
+  const ov = h("div", { className: "nv-search" }, h("div", { className: "nv-sheet" },
+    h("div", { className: "nv-bar" }, input, h("button", { textContent: L("Tutup", "Close"), onclick: close })),
+    h("p", { className: "nv-note", textContent: L("Pencarian terpadu dan hubungan antar-data pribadi.", "Unified search and links between your personal records.") }),
+    list, panel));
   ov.addEventListener("click", e => { if (e.target === ov) close(); });
-  input.addEventListener("input", () => {
-    const q = input.value.trim().toLowerCase(); list.replaceChildren(); if (!q) return;
-    const hit = (...v) => v.some(s => String(s ?? "").toLowerCase().includes(q));
-    const kinds = { task: ["tasks", L("Tugas", "Task")], note: ["notes", L("Catatan", "Note")], transaction: ["finance", L("Uang", "Money")], routine: ["routine", L("Rutinitas", "Routine")], goal: ["home", L("Target", "Goal")], priority: ["home", L("Prioritas", "Priority")] };
-    const rows = OrbitRecords.project(ls).records
-      .filter(r => hit(r.title, r.text))
-      .slice(0, 30)
-      .map(r => [kinds[r.type][0], kinds[r.type][1], r.title || L("Tanpa judul", "Untitled"), r.text.slice(0, 60) || (r.createdAt || "").slice(0, 10)]);
-    list.append(...(rows.length ? rows.map(([pg, kind, t, sub]) => h("button", { onclick: () => { close(); go(pg); } }, h("small", { textContent: kind }), h("span", { textContent: t }), h("small", { textContent: sub || "" }))) : [h("p", { className: "nv-note", textContent: L("Tidak ada hasil.", "No results.") })]));
+
+  const kindLabels = {
+    task: L("Tugas", "Task"), note: L("Catatan", "Note"),
+    transaction: L("Transaksi", "Transaction"), routine: L("Rutinitas", "Routine"),
+    goal: L("Target", "Goal"), priority: L("Prioritas", "Priority")
+  };
+  const relationLabels = {
+    related: L("Berkaitan", "Related"),
+    "depends-on": L("Bergantung pada", "Depends on"),
+    supports: L("Mendukung", "Supports"),
+    "part-of": L("Bagian dari", "Part of"),
+    "follow-up": L("Tindak lanjut", "Follow-up")
+  };
+  const recordsNow = () => OrbitRecords.project(ls).records;
+  const memory = window.OrbitMemory.create({
+    read: (key, fallback) => ls(key, fallback),
+    write: (key, value) => {
+      if (window.OrbitDataCore) return window.OrbitDataCore.write(key, value);
+      try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+    }
   });
-  document.body.append(ov); input.focus();
+
+  function showRelations(record) {
+    panel.hidden = false;
+    panel.replaceChildren(
+      h("div", { className: "nv-memory-head" },
+        h("div", {}, h("small", { textContent: kindLabels[record.type] || record.type }),
+          h("strong", { textContent: record.title || L("Tanpa judul", "Untitled") })),
+        h("button", { type: "button", textContent: L("Tutup", "Close"), onclick: () => { panel.hidden = true; } }))
+    );
+    const records = recordsNow();
+    const inspection = memory.inspect(records);
+    const related = inspection.links.filter(link => link.from === record.ref || link.to === record.ref);
+    const relationList = h("div", { className: "nv-memory-links" });
+    if (!related.length) relationList.append(h("p", { className: "nv-note", textContent: L("Belum ada hubungan untuk data ini.", "No relationships for this record yet.") }));
+    related.forEach(link => {
+      const outgoing = link.from === record.ref;
+      const other = outgoing ? link.toRecord : link.fromRecord;
+      const title = other ? (other.title || other.ref) : L("Data sumber sudah tidak tersedia", "Source record no longer exists");
+      const direction = outgoing
+        ? relationLabels[link.kind] + " → " + title
+        : title + " → " + relationLabels[link.kind];
+      relationList.append(h("div", { className: "nv-memory-link" },
+        h("span", { textContent: direction + (link.dangling ? " · " + L("Rusak", "Orphaned") : "") }),
+        h("button", { type: "button", textContent: L("Hapus", "Remove"), onclick: () => {
+          const result = memory.remove(link.id);
+          if (result.ok) showRelations(record);
+          else if (window.showAlert) showAlert(L("Hubungan tidak dapat dihapus.", "Could not remove relationship."));
+        } })
+      ));
+    });
+    panel.append(relationList);
+
+    if (record.stable) {
+      const targets = records.filter(item => item.stable && item.ref !== record.ref);
+      if (targets.length) {
+        const target = h("select", { "aria-label": L("Pilih data terkait", "Choose related record") },
+          h("option", { value: "", textContent: L("Pilih data...", "Choose a record...") }),
+          ...targets.map(item => h("option", { value: item.ref, textContent: (kindLabels[item.type] || item.type) + " · " + (item.title || item.ref) })));
+        const relation = h("select", { "aria-label": L("Jenis hubungan", "Relationship type") },
+          ...memory.kinds.map(kind => h("option", { value: kind, textContent: relationLabels[kind] })));
+        panel.append(h("div", { className: "nv-memory-add" }, target, relation,
+          h("button", { type: "button", textContent: L("Hubungkan", "Link"), onclick: () => {
+            if (!target.value) return;
+            const result = memory.add(record.ref, target.value, relation.value, records);
+            if (result.ok) showRelations(record);
+            else if (window.showAlert) showAlert(result.reason === "duplicate"
+              ? L("Hubungan ini sudah ada.", "This relationship already exists.")
+              : L("Hubungan gagal disimpan. Periksa data dan ruang penyimpanan.", "Could not save relationship. Check data and available storage."));
+          } })));
+      } else {
+        panel.append(h("p", { className: "nv-note", textContent: L("Belum ada record stabil lain untuk dihubungkan.", "No other stable records are available to link.") }));
+      }
+    } else {
+      panel.append(h("p", { className: "nv-note", textContent: L("Data lama ini belum memiliki ID stabil, jadi tidak dapat dijadikan target relasi.", "This legacy record has no stable ID and cannot be linked.") }));
+    }
+
+    const staleCount = inspection.links.filter(link => link.dangling).length + inspection.issues.length;
+    if (staleCount) panel.append(h("button", { type: "button", className: "nv-memory-clean", textContent: L("Bersihkan " + staleCount + " relasi rusak", "Clean " + staleCount + " invalid links"), onclick: () => {
+      const result = memory.removeDangling(records);
+      if (result.ok) showRelations(record);
+      else if (window.showAlert) showAlert(L("Relasi rusak belum dapat dibersihkan.", "Could not clean invalid links."));
+    } }));
+  }
+
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    list.replaceChildren();
+    panel.hidden = true;
+    if (!q) return;
+    const hit = (...values) => values.some(value => String(value ?? "").toLowerCase().includes(q));
+    const rows = recordsNow().filter(record => hit(record.title, record.text, record.type, record.ref)).slice(0, 50);
+    if (!rows.length) {
+      list.append(h("p", { className: "nv-note", textContent: L("Tidak ada hasil.", "No results.") }));
+      return;
+    }
+    rows.forEach(record => {
+      const row = h("div", { className: "nv-memory-result" },
+        h("button", { type: "button", className: "nv-memory-open", onclick: () => { close(); go(({ task: "tasks", note: "notes", transaction: "finance", routine: "routine", goal: "home", priority: "home" })[record.type] || "home"); } },
+          h("small", { textContent: kindLabels[record.type] || record.type }),
+          h("span", { textContent: record.title || L("Tanpa judul", "Untitled") }),
+          h("small", { textContent: record.text.slice(0, 90) || record.ref })),
+        h("button", { type: "button", className: "nv-memory-manage", textContent: L("Relasi", "Links"), onclick: () => showRelations(record) }));
+      list.append(row);
+    });
+  });
+  document.body.append(ov);
+  input.focus();
 }
 
 /* 4. aksi cepat di beranda */
