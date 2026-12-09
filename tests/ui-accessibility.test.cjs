@@ -70,20 +70,18 @@ test("monochrome themes retain contrast tokens and accessible touch sizing", () 
 });
 
 
-test("home shortcuts are compact, labeled, and wired to real actions", () => {
-  const homeStart = html.indexOf('<div class="page active" id="home">');
-  const tasksStart = html.indexOf('<div class="page tasks-page"', homeStart);
-  assert.ok(homeStart >= 0 && tasksStart > homeStart, "home page markup must exist");
-  const home = html.slice(homeStart, tasksStart);
-  for (const action of ["finance", "task", "focus", "search"]) {
-    assert.ok(home.includes('data-home-shortcut="' + action + '"'));
+test("native home shortcuts are styled at their dynamic source and wired to actions", () => {
+  const native = fs.readFileSync(path.join(root, "www/native.js"), "utf8");
+  const index = fs.readFileSync(path.join(root, "www/index.html"), "utf8");
+  assert.match(native, /className: "nv-q"/);
+  assert.match(native, /function renderQuick\(\)/);
+  assert.match(native, /nvStyle\.textContent\s*=\s*`[\s\S]*?\.nv-q\{/);
+  assert.match(native, /document\.head\.append\(nvStyle\)/);
+  assert.match(native, /function openSearch|const openSearch/);
+  for (const label of ["Catat uang", "Tambah tugas", "Mulai fokus", "Cari"]) {
+    assert.ok(native.includes(label), "missing shortcut: " + label);
   }
-  assert.match(theme, /#home \.quick-grid[\s\S]*?repeat\(4, minmax\(0, 1fr\)\)/);
-  assert.match(theme, /#home \.quick-icon svg[\s\S]*?stroke-width: 1\.7/);
-  assert.match(app, /homeShortcuts\.addEventListener\("click"/);
-  assert.match(app, /open-fin-form/);
-  assert.match(app, /open-task-form/);
-  assert.match(app, /task-search-input.*focus/);
+  assert.doesNotMatch(index, /class="home-shortcuts"/);
 });
 
 test("completed tasks show Selesai instead of an overdue deadline", () => {
@@ -96,4 +94,14 @@ test("WebView search inputs remain transparent inside a single search surface", 
   assert.match(theme, /input\[type="search"\][\s\S]*?background: transparent !important/);
   assert.match(theme, /min-height: 0/);
   assert.match(theme, /-webkit-appearance: none/);
+});
+
+test("native dynamic components carry their own styles", () => {
+  const native = fs.readFileSync(path.join(root, "www/native.js"), "utf8");
+  const index = fs.readFileSync(path.join(root, "www/index.html"), "utf8");
+  assert.match(native, /nvStyle\.textContent\s*=\s*`[\s\S]*?\.nv-q\{/);
+  assert.match(native, /document\.head\.append\(nvStyle\)/);
+  assert.match(native, /\.nv-toast\{/);
+  assert.match(native, /\.nv-search\{/);
+  assert.doesNotMatch(index, /class="home-shortcuts"/);
 });

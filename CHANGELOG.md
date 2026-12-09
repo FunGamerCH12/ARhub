@@ -78,3 +78,4 @@ Format mengikuti prinsip Keep a Changelog dan menggunakan Semantic Versioning.
 ### Fixed
 - Memperbaiki posisi notifikasi **Batalkan** setelah penghapusan agar tampil di atas tombol aksi mengambang (Tambah Tugas, Catatan, dan Pengeluaran), sehingga tidak tertutup dan tetap dapat digunakan.
 - Perbaikan telah diuji pada aplikasi Android.
+- Gaya aksi cepat, notifikasi Batalkan, dan pencarian dinamis ditempatkan bersama pembuat komponennya di `native.js`, agar tidak bergantung pada pemuatan `theme.css`.
