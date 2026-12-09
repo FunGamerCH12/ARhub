@@ -23,8 +23,10 @@ test("Drive client keeps access token in memory and disconnect clears it", () =>
   assert.equal(Drive.hasSession(), false);
   Drive.setAccessToken(token, 300);
   assert.equal(Drive.hasSession(), true);
-  Drive.clearSession();
+  const handoff = Drive.takeAccessTokenForDisconnect();
+  assert.equal(handoff, token);
   assert.equal(Drive.hasSession(), false);
+  assert.equal(Drive.takeAccessTokenForDisconnect(), null);
 });
 
 test("Drive client rejects malformed or plaintext backups before upload", async () => {
