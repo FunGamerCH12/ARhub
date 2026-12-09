@@ -37,10 +37,14 @@ test("Drive client rejects malformed or plaintext backups before upload", async 
 test("upload sends only encrypted payload and tags the file for app-only discovery", async () => {
   Drive.setAccessToken(token, 300);
   const calls = [];
+  let fileName = "";
   global.fetch = async (url, options) => {
     calls.push({ url: String(url), options });
-    if (calls.length === 1) return new Response(JSON.stringify({ id: "orbitFile123", name: "Orbit-backup-test.json", mimeType: "application/json", appProperties: { orbitBackup: "v1" } }), { status: 200 });
-    if (calls.length === 2) return new Response(JSON.stringify({ id: "orbitFile123", name: "Orbit-backup-test.json", mimeType: "application/json", appProperties: { orbitBackup: "v1" } }), { status: 200 });
+    if (calls.length === 1) {
+      fileName = JSON.parse(options.body).name;
+      return new Response(JSON.stringify({ id: "orbitFile123", name: fileName, mimeType: "application/json", appProperties: { orbitBackup: "v1" } }), { status: 200 });
+    }
+    if (calls.length === 2) return new Response(JSON.stringify({ id: "orbitFile123", name: fileName, mimeType: "application/json", appProperties: { orbitBackup: "v1" } }), { status: 200 });
     throw new Error("Unexpected request");
   };
   const result = await Drive.uploadBackup(envelope);
@@ -56,9 +60,13 @@ test("upload sends only encrypted payload and tags the file for app-only discove
 test("upload deletes the metadata record when Drive does not confirm the uploaded file", async () => {
   Drive.setAccessToken(token, 300);
   const calls = [];
+  let fileName = "";
   global.fetch = async (url, options) => {
     calls.push({ url: String(url), options });
-    if (calls.length === 1) return new Response(JSON.stringify({ id: "orbitFile123", name: "Orbit-backup-test.json", mimeType: "application/json", appProperties: { orbitBackup: "v1" } }), { status: 200 });
+    if (calls.length === 1) {
+      fileName = JSON.parse(options.body).name;
+      return new Response(JSON.stringify({ id: "orbitFile123", name: fileName, mimeType: "application/json", appProperties: { orbitBackup: "v1" } }), { status: 200 });
+    }
     if (calls.length === 2) return new Response(JSON.stringify({ id: "unexpectedFile", name: "wrong.json", mimeType: "application/json", appProperties: { orbitBackup: "v1" } }), { status: 200 });
     if (calls.length === 3) return new Response(null, { status: 204 });
     throw new Error("Unexpected request");
