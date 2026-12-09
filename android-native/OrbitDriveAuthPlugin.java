@@ -88,8 +88,6 @@ public class OrbitDriveAuthPlugin extends Plugin {
     }
 
     private String safeMessage(Exception error) {
-        String message = error.getMessage();
-        if (message == null || message.trim().isEmpty()) return "Coba lagi beberapa saat.";
-        return message.length() > 180 ? message.substring(0, 180) : message;
+        return "Periksa koneksi dan coba lagi.";
     }
 }
