@@ -19,7 +19,7 @@ This roadmap is the implementation record, not a promise that every planned capa
 | 0 | Repository audit and product/architecture decisions | Static audit completed; not a formal security audit or full device test |
 | 1 | Data Core foundation | Implemented: version metadata, shared adapter, restore journal, fail-closed recovery |
 | 2 | Local backup and portability | Implemented: JSON v2, SHA-256 integrity check, v1 import compatibility, file import/export |
-| 3 | Google Drive backup | In progress: M3.1 encrypted backup primitive implemented; user-facing encrypted export/import, Android validation, OAuth, and Drive transfer remain open |
+| 3 | Google Drive backup | In progress: encrypted local backup and restore are implemented and device-tested; Drive REST client is implemented and under CI validation; external-browser OAuth and device verification remain open |
 | 4 | Unified Memory | Partial: cross-feature search covers tasks, notes, transactions, routines, goals, and priorities. A read-only canonical record projection and its contract (`RECORD_CONTRACT.md`) exist and feed unified search; evidence citations and relationships are not implemented |
 | 5 | Context and Evidence Engine | Not implemented |
 | 6 | Adaptive Local AI | Not implemented; runtime and optional model packages require device testing |
@@ -59,7 +59,7 @@ A plaintext backup must be kept private. Checksum is not encryption.
 
 ## Phase 3 — Google Drive
 
-### M3.1 — Passphrase encryption core (implemented; not yet integrated into backup UI)
+### M3.1 — Passphrase encryption core (implemented and tested)
 
 - Added standalone Web Crypto module at `www/backup-crypto.js`.
 - AES-256-GCM with 128-bit authentication tag.
@@ -155,3 +155,16 @@ Do not market or document Orbit as having Google Drive synchronization, encrypte
 - [x] Encrypted import detection and decryption before validation/restore.
 - [x] Legacy plaintext v1/v2 import compatibility.
 - [ ] Android WebView device test for export, copy, import, wrong passphrase, and legacy restore.
+
+
+### M3.3.1 — Google Drive REST client (implemented; OAuth pending)
+
+- [x] In-memory-only access-token holder; no persistent token or account-profile storage.
+- [x] Drive API client for listing Orbit-tagged backups, uploading, downloading, and guarded deletion.
+- [x] Rejects plaintext backup payloads; upload accepts only Orbit encrypted-envelope JSON.
+- [x] Uses the narrow `drive.file` scope; no profile, email, contacts, or People API calls.
+- [x] Unit tests for token lifecycle, encrypted-only upload, list, download, delete, and HTTP 401.
+- [ ] External-browser OAuth authorization-code + PKCE and Android return-to-app flow.
+- [ ] OAuth client configuration in Google Cloud Console and physical-device validation.
+
+**Privacy trade-off:** access tokens exist only in memory. Closing Orbit, restarting the app, or token expiry requires the user to connect again. No background sync or silent refresh is offered.
