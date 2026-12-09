@@ -52,3 +52,9 @@ Existing plaintext JSON backup v1/v2 files remain importable through the existin
 5. Add Google OAuth, minimal Drive scope, upload/download, retention, disconnect, and restore flows in later M3 stages.
 
 Do not describe M3 as complete until those integrations, security review, automated tests, APK build, and on-device restore tests pass.
+
+## M3.2 — UI integration
+
+The manual copy and file-download export actions now create encrypted envelopes by default. Both ask for a passphrase and confirmation; the passphrase is held only in the active operation and is not persisted. Import detects the encrypted envelope, requests the passphrase, decrypts and validates it, then continues through the existing checksum, schema validation, confirmation, and transactional restore flow. Legacy plaintext Orbit v1/v2 backups remain importable. A failed decryption exits before the restore confirmation and before any storage mutation.
+
+The encrypted export filename includes `encrypted`. The text area may contain an encrypted envelope after the copy action; it does not contain the plaintext snapshot.
