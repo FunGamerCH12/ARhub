@@ -138,8 +138,8 @@
       for (const file of body.files) {
         if (file && typeof file.id === "string" && typeof file.name === "string" &&
             file.appProperties?.[APP_PROPERTY] === APP_PROPERTY_VALUE && file.mimeType === "application/json") {
+          if (files.length >= MAX_LIST_FILES) throw new Error("Daftar backup melewati batas keamanan 5.000 file.");
           files.push({ id: file.id, name: file.name, size: Number(file.size || 0), createdTime: file.createdTime || null, modifiedTime: file.modifiedTime || null });
-          if (files.length >= MAX_LIST_FILES) return files;
         }
       }
       if (body.nextPageToken != null && (typeof body.nextPageToken !== "string" || !body.nextPageToken.length || body.nextPageToken.length > 4096)) throw new Error("Token halaman Google Drive tidak valid.");
