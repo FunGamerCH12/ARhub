@@ -70,6 +70,7 @@ Dukungan Android mencakup:
 - Memori terpadu menyimpan hubungan antar-record di bawah namespace `schoolhub.*`, sehingga ikut dalam snapshot dan backup yang sudah ada.
 - Kontrak, format backup, mekanisme pemulihan, dan kebijakan kompatibilitas dijelaskan di [docs/DATA_CORE.md](docs/DATA_CORE.md).
 - Status implementasi dan tahapan pengembangan berikutnya tercatat di [docs/ROADMAP.md](docs/ROADMAP.md).
+- Checklist pengujian rilis M3/M4 Android tersedia di [docs/TEST_PLAN_M3_M4.md](docs/TEST_PLAN_M3_M4.md).
 
 ## 🧰 Teknologi
 
