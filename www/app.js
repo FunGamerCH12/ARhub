@@ -2688,6 +2688,160 @@ async function importBackupFile(file) {
   }
 }
 
+function getDriveAuthPlugin() {
+  const cap = window.Capacitor;
+  if (!cap || typeof cap.isNativePlatform !== "function" || !cap.isNativePlatform()) return null;
+  return cap.Plugins && cap.Plugins.OrbitDriveAuth ? cap.Plugins.OrbitDriveAuth : null;
+}
+
+function showDriveMessage(message) {
+  const el = document.getElementById("drive-msg");
+  if (!el) return;
+  el.textContent = message;
+  el.hidden = false;
+}
+
+function updateDriveUI() {
+  const connected = Boolean(window.OrbitDriveClient && window.OrbitDriveClient.hasSession());
+  const state = document.getElementById("drive-state");
+  const connect = document.getElementById("drive-connect");
+  const disconnect = document.getElementById("drive-disconnect");
+  const actions = document.getElementById("drive-actions");
+  if (!state || !connect || !disconnect || !actions) return;
+  state.textContent = connected ? "Terhubung sementara" : "Belum terhubung";
+  state.classList.toggle("is-connected", connected);
+  connect.hidden = connected;
+  disconnect.hidden = !connected;
+  actions.hidden = !connected;
+}
+
+async function connectGoogleDrive() {
+  const auth = getDriveAuthPlugin();
+  if (!auth || typeof auth.authorize !== "function") {
+    showDriveMessage("Fitur Google Drive hanya tersedia pada APK Orbit terbaru.");
+    return;
+  }
+  const button = document.getElementById("drive-connect");
+  button.disabled = true;
+  button.textContent = "Menghubungkan...";
+  try {
+    const result = await auth.authorize();
+    if (!result || typeof result.accessToken !== "string" || !window.OrbitDriveClient) {
+      throw new Error("Respons otorisasi Google tidak valid.");
+    }
+    window.OrbitDriveClient.setAccessToken(result.accessToken, result.expiresInSeconds);
+    updateDriveUI();
+    showDriveMessage("Google Drive siap digunakan. Orbit hanya meminta izin drive.file; token tidak disimpan ke penyimpanan aplikasi.");
+    await refreshDriveBackups();
+  } catch (error) {
+    showDriveMessage(error && error.message ? error.message : "Tidak dapat menghubungkan Google Drive.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Hubungkan Google Drive";
+    updateDriveUI();
+  }
+}
+
+async function disconnectGoogleDrive() {
+  const auth = getDriveAuthPlugin();
+  try {
+    if (auth && typeof auth.disconnect === "function") await auth.disconnect();
+    window.OrbitDriveClient?.clearSession();
+    document.getElementById("drive-backup-list").replaceChildren();
+    showDriveMessage("Akses Google Drive telah diputus dan sesi lokal Orbit dibersihkan.");
+  } catch (error) {
+    window.OrbitDriveClient?.clearSession();
+    showDriveMessage("Sesi lokal dibersihkan, tetapi Google belum mengonfirmasi pencabutan izin. " +
+      (error && error.message ? error.message : ""));
+  }
+  updateDriveUI();
+}
+
+async function refreshDriveBackups() {
+  if (!window.OrbitDriveClient || !window.OrbitDriveClient.hasSession()) {
+    updateDriveUI();
+    return;
+  }
+  const list = document.getElementById("drive-backup-list");
+  list.replaceChildren();
+  const loading = document.createElement("p");
+  loading.className = "fin-hint";
+  loading.textContent = "Memuat cadangan...";
+  list.append(loading);
+  try {
+    const files = await window.OrbitDriveClient.listBackups();
+    list.replaceChildren();
+    if (!files.length) {
+      const empty = document.createElement("p");
+      empty.className = "fin-hint";
+      empty.textContent = "Belum ada cadangan Orbit di Drive.";
+      list.append(empty);
+      return;
+    }
+    files.forEach(file => {
+      const row = document.createElement("div");
+      row.className = "drive-backup-row";
+      const info = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = file.name;
+      const date = document.createElement("small");
+      date.textContent = file.modifiedTime ? new Date(file.modifiedTime).toLocaleString("id-ID") : "Tanggal tidak tersedia";
+      info.append(name, date);
+      const restore = document.createElement("button");
+      restore.type = "button";
+      restore.className = "set-btn";
+      restore.textContent = "Pulihkan";
+      restore.addEventListener("click", async () => {
+        restore.disabled = true;
+        try {
+          const encrypted = await window.OrbitDriveClient.downloadBackup(file.id);
+          document.getElementById("backup-text").value = encrypted;
+          await restoreBackup(encrypted);
+        } catch (error) {
+          showDriveMessage(error && error.message ? error.message : "Gagal mengunduh backup dari Drive.");
+        } finally {
+          restore.disabled = false;
+        }
+      });
+      row.append(info, restore);
+      list.append(row);
+    });
+  } catch (error) {
+    list.replaceChildren();
+    showDriveMessage(error && error.message ? error.message : "Gagal memuat daftar backup Drive.");
+    updateDriveUI();
+  }
+}
+
+async function uploadDriveBackup() {
+  if (!window.OrbitDriveClient || !window.OrbitDriveClient.hasSession()) {
+    showDriveMessage("Hubungkan Google Drive terlebih dahulu.");
+    updateDriveUI();
+    return;
+  }
+  const button = document.getElementById("drive-upload");
+  button.disabled = true;
+  button.textContent = "Mengenkripsi...";
+  try {
+    const passphrase = await requestBackupPassphrase(true);
+    if (passphrase === null) {
+      showDriveMessage("Pembuatan backup dibatalkan. Data tidak berubah.");
+      return;
+    }
+    const backup = await collectEncryptedBackup(passphrase);
+    button.textContent = "Mengunggah...";
+    const uploaded = await window.OrbitDriveClient.uploadBackup(backup.text);
+    showDriveMessage("Backup terenkripsi berhasil diunggah ke Google Drive (" + backup.count + " data).");
+    await refreshDriveBackups();
+  } catch (error) {
+    showDriveMessage(error && error.message ? error.message : "Gagal mengunggah backup.");
+    updateDriveUI();
+  } finally {
+    button.disabled = false;
+    button.textContent = "Cadangkan sekarang";
+  }
+}
+
 function showBackupMessage(text) {
   const el = document.getElementById("backup-msg");
   el.textContent = text;
@@ -2907,6 +3061,11 @@ function initializeSettings() {
   document.getElementById("backup-restore").addEventListener("click", restoreBackup);
   document.getElementById("backup-download").addEventListener("click", downloadBackupFile);
   document.getElementById("backup-import-open").addEventListener("click", () => document.getElementById("backup-file").click());
+  document.getElementById("drive-connect").addEventListener("click", connectGoogleDrive);
+  document.getElementById("drive-disconnect").addEventListener("click", disconnectGoogleDrive);
+  document.getElementById("drive-upload").addEventListener("click", uploadDriveBackup);
+  document.getElementById("drive-refresh").addEventListener("click", refreshDriveBackups);
+  updateDriveUI();
   document.getElementById("backup-file").addEventListener("change", event => {
     const file = event.target.files && event.target.files[0];
     importBackupFile(file);
