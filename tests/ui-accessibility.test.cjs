@@ -105,3 +105,12 @@ test("native dynamic components carry their own styles", () => {
   assert.match(native, /\.nv-search\{/);
   assert.doesNotMatch(index, /class="home-shortcuts"/);
 });
+
+test("home inline add controls override generic input and empty-card surfaces", () => {
+  assert.match(theme, /#home \.dl-add input[\s\S]*?background: transparent !important/);
+  assert.match(theme, /#home \.dl-add input[\s\S]*?border: 0 !important/);
+  assert.match(theme, /#home \.dl-add \.dl-plus[\s\S]*?min-height: 44px/);
+  assert.match(theme, /#home \.upcoming-list \.empty-state[\s\S]*?border: 0 !important/);
+  assert.match(theme, /#home \.upcoming-list \.empty-state[\s\S]*?background: transparent !important/);
+  assert.match(theme, /#home \.upcoming-list \.small-action[\s\S]*?min-height: 44px !important/);
+});
