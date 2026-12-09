@@ -77,7 +77,7 @@ test("download validates encrypted envelope and delete checks Orbit app marker",
     calls.push({ url: String(url), options });
     if (calls.length === 1) return new Response(JSON.stringify({ id: "orbitFile123", mimeType: "application/json", appProperties: { orbitBackup: "v1" } }), { status: 200 });
     if (calls.length === 2) return new Response(envelope, { status: 200 });
-    if (calls.length === 3) return new Response(JSON.stringify({ id: "orbitFile123", appProperties: { orbitBackup: "v1" } }), { status: 200 });
+    if (calls.length === 3) return new Response(JSON.stringify({ id: "orbitFile123", mimeType: "application/json", appProperties: { orbitBackup: "v1" } }), { status: 200 });
     if (calls.length === 4) return new Response(null, { status: 204 });
     throw new Error("Unexpected request");
   };
