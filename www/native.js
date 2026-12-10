@@ -36,12 +36,13 @@ nvStyle.textContent = `.nv-q{display:grid;grid-template-columns:repeat(4,minmax(
 .nv-memory-clean{margin-top:10px;text-decoration:underline}
 .nv-memory-result{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;min-width:0;padding:10px 0;border-bottom:1px solid var(--border,rgba(255,255,255,.08))}
 /* Override .nv-res button: search actions must not inherit full-row button sizing. */
-.nv-res .nv-memory-result>button{display:flex;width:auto;min-width:0;max-width:100%;margin:0;border:0;background:none;color:var(--text,#eee);font:inherit}
-.nv-res .nv-memory-open{display:grid;gap:4px;min-width:0;padding:8px 4px;text-align:left;overflow:hidden}
-.nv-memory-open span{min-width:0;overflow-wrap:anywhere;white-space:normal;line-height:1.4}
-.nv-memory-open small{line-height:1.4;overflow-wrap:anywhere}
-.nv-res .nv-memory-manage{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-width:64px;min-height:44px;padding:8px 12px;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--text,#eee)}
-@media(max-width:360px){.nv-memory-result{gap:8px}.nv-res .nv-memory-manage{min-width:56px;padding-inline:8px}}
+.nv-res .nv-memory-result>button{width:100%;min-width:0;max-width:100%;margin:0;border:0;background:none;color:var(--text,#eee);font:inherit}
+.nv-res .nv-memory-result>.nv-memory-open{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-flow:row;align-content:center;justify-items:start;gap:4px;min-width:0;padding:10px 4px;text-align:left;overflow:hidden;white-space:normal}
+.nv-res .nv-memory-open small{display:block;max-width:100%;min-width:0;color:var(--muted,#aaa);font-size:12px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+.nv-res .nv-memory-open span{display:block;max-width:100%;min-width:0;color:var(--text,#f0efed);font-size:15px;font-weight:550;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.nv-res .nv-memory-open small:last-child{margin-top:2px;font-size:13px;line-height:1.45}
+.nv-res .nv-memory-result>.nv-memory-manage{display:inline-flex;width:auto;min-width:68px;min-height:44px;align-items:center;justify-content:center;justify-self:end;align-self:center;padding:8px 10px;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:12px;background:var(--card,#202020);color:var(--text,#eee);font-size:12px;font-weight:600;white-space:nowrap}
+@media(max-width:360px){.nv-memory-result{gap:8px;grid-template-columns:minmax(0,1fr) 64px}.nv-res .nv-memory-result>.nv-memory-manage{min-width:60px;padding-inline:8px}}
 @keyframes nvx-in{from{opacity:0;transform:translateY(8px)}}
 @keyframes nvx-up{from{transform:translateY(100%)}}`;
 document.head.append(nvStyle);
