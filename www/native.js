@@ -34,10 +34,14 @@ nvStyle.textContent = `.nv-q{display:grid;grid-template-columns:repeat(4,minmax(
 .nv-memory-add select:first-child{grid-column:1/-1}
 .nv-memory-add button{grid-column:1/-1;padding:11px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:12px;background:var(--card,#202020);color:var(--text,#eee);font:inherit}
 .nv-memory-clean{margin-top:10px;text-decoration:underline}
-.nv-memory-result{padding:8px 0;border-bottom:1px solid var(--border,rgba(255,255,255,.08))}
-.nv-memory-open{display:grid!important;gap:3px!important;flex:1;text-align:left!important;min-width:0}
-.nv-memory-open span{overflow-wrap:anywhere}
-.nv-memory-manage{padding:8px 10px!important;border:1px solid var(--border,rgba(255,255,255,.12))!important;border-radius:10px!important;font-size:12px!important;color:var(--text,#eee)!important}
+.nv-memory-result{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;min-width:0;padding:10px 0;border-bottom:1px solid var(--border,rgba(255,255,255,.08))}
+/* Override .nv-res button: search actions must not inherit full-row button sizing. */
+.nv-res .nv-memory-result>button{display:flex;width:auto;min-width:0;max-width:100%;margin:0;border:0;background:none;color:var(--text,#eee);font:inherit}
+.nv-res .nv-memory-open{display:grid;gap:4px;min-width:0;padding:8px 4px;text-align:left;overflow:hidden}
+.nv-memory-open span{min-width:0;overflow-wrap:anywhere;white-space:normal;line-height:1.4}
+.nv-memory-open small{line-height:1.4;overflow-wrap:anywhere}
+.nv-res .nv-memory-manage{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-width:64px;min-height:44px;padding:8px 12px;border:1px solid var(--border,rgba(255,255,255,.14));border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--text,#eee)}
+@media(max-width:360px){.nv-memory-result{gap:8px}.nv-res .nv-memory-manage{min-width:56px;padding-inline:8px}}
 @keyframes nvx-in{from{opacity:0;transform:translateY(8px)}}
 @keyframes nvx-up{from{transform:translateY(100%)}}`;
 document.head.append(nvStyle);
