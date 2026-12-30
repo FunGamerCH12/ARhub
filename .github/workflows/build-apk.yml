@@ -53,6 +53,7 @@ jobs:
           node --check www/drive-client.js
           node --check www/routine.js
           node --check www/native.js
+          node --check www/knowledge.js
           node --check www/daily.js
           node --check www/i18n.js
           node --check scripts/patch-android.js
