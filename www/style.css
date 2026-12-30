@@ -3383,3 +3383,60 @@ button:active { transform: scale(.97); }
 #open-rt-form { width: 54px; height: 54px; min-height: 0; padding: 0; justify-content: center; border-radius: 50%; }
 #open-rt-form span { display: none; }
 #open-rt-form svg { width: 22px; height: 22px; }
+
+
+/* ----- Connected Knowledge / Anytype ----- */
+.knowledge-section { margin-top: 22px; }
+.knowledge-provider {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: 1.2px;
+}
+.knowledge-provider-dot { width: 7px; height: 7px; border-radius: 50%; background: #8FD9B4; box-shadow: 0 0 10px rgba(143,217,180,.45); }
+.knowledge-card {
+  padding: 16px; border: 1px solid rgb(var(--ink) / .10);
+  border-radius: 20px; background: var(--card);
+  box-shadow: 0 10px 28px rgba(0,0,0,.12);
+}
+.knowledge-card-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.knowledge-icon {
+  width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center;
+  border-radius: 15px; color: #B7C4FF; background: rgba(139,156,255,.13);
+}
+.knowledge-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.knowledge-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.knowledge-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; letter-spacing: -.3px; }
+.knowledge-copy span { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.knowledge-status { flex: 0 0 auto; padding: 5px 8px; border: 1px solid rgb(var(--ink) / .10); border-radius: 99px; color: var(--muted); font-size: 10px; font-weight: 700; }
+.knowledge-status.is-linked { color: #8FD9B4; border-color: rgba(143,217,180,.24); background: rgba(143,217,180,.08); }
+.knowledge-card-actions { display: flex; gap: 8px; margin-top: 16px; }
+.knowledge-card-actions button, .knowledge-editor-actions button {
+  min-height: 42px; padding: 0 13px; border-radius: 12px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.knowledge-open { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgba(139,156,255,.35); background: rgba(139,156,255,.14); color: var(--text); }
+.knowledge-open svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.knowledge-open:disabled { opacity: .42; cursor: not-allowed; }
+.knowledge-manage { border: 1px solid rgb(var(--ink) / .12); background: transparent; color: var(--text-2); }
+.knowledge-editor { display: grid; gap: 11px; margin-top: 15px; padding-top: 14px; border-top: 1px solid rgb(var(--ink) / .09); }
+.knowledge-editor[hidden] { display: none; }
+.knowledge-editor label { display: grid; gap: 6px; color: var(--text-2); font-size: 12px; font-weight: 650; }
+.knowledge-editor input { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid rgb(var(--ink) / .12); border-radius: 12px; outline: none; background: var(--inset); color: var(--text); font: inherit; font-size: 13px; }
+.knowledge-editor input:focus { border-color: rgba(139,156,255,.65); box-shadow: 0 0 0 3px rgba(139,156,255,.10); }
+.knowledge-hint { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.knowledge-editor-actions { display: flex; gap: 8px; }
+.knowledge-editor-actions button { flex: 1; }
+.knowledge-cancel { border: 1px solid rgb(var(--ink) / .12); background: transparent; color: var(--text-2); }
+.knowledge-save { border: 1px solid rgba(139,156,255,.35); background: rgba(139,156,255,.16); color: var(--text); }
+.knowledge-remove { justify-self: start; padding: 4px 0; border: 0; background: none; color: #E69A9A; font: inherit; font-size: 11px; }
+.knowledge-remove[hidden] { display: none; }
+.knowledge-feedback { min-height: 0; margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
+.knowledge-feedback:empty { display: none; }
+.knowledge-feedback.is-error { color: #E69A9A; }
+@media (max-width: 360px) {
+  .knowledge-card { padding: 13px; }
+  .knowledge-status { font-size: 9px; padding-inline: 6px; }
+  .knowledge-card-actions { flex-wrap: wrap; }
+  .knowledge-open { min-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .knowledge-card, .knowledge-card button { transition: none; }
+}
