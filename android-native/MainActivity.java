@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PomodoroTimerPlugin.class);
         registerPlugin(OrbitFileSaverPlugin.class);
         registerPlugin(OrbitDriveAuthPlugin.class);
+        registerPlugin(OrbitExternalLinkPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
